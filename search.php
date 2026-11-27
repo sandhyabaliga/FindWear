@@ -1,44 +1,88 @@
+
 <?php
-session_start(); 
-include("db.php");
 
-$results = null;
+session_start();
+require_once "db.php";
 
-if(isset($_GET['search']))
-{
-    $keyword = mysqli_real_escape_string($conn, $_GET['keyword']);
-$area = isset($_GET['area']) ? mysqli_real_escape_string($conn, $_GET['area']) : "";
+$results = [];
+$keyword = trim($_GET['keyword'] ?? '');
+$area = trim($_GET['area'] ?? '');
+$searched = isset($_GET['search']);
+$error = "";
+
+if ($searched && $keyword !== "") {
+
     $sql = "
-    SELECT
-        shops.shop_name,
-        shops.address,
-        shops.area,
-        shops.city,
-        shops.phone,
-        shops.google_map,
-        products.product_name,
-        inventory.price,
-        inventory.quantity,
-        inventory.color,
-        inventory.size
+        SELECT
+            s.id AS shop_id,
+            s.name AS shop_name,
+            s.address,
+            s.area,
+            s.city,
+            s.phone,
+            s.maps_link,
+            p.name AS product_name,
+            i.price,
+            i.quantity,
+            i.colors,
+            i.sizes
 
-    FROM inventory
+        FROM inventory i
 
-    INNER JOIN shops
-        ON inventory.shop_id = shops.id
+        INNER JOIN shops s
+            ON i.shop_id = s.id
 
-    INNER JOIN products
-        ON inventory.product_id = products.id
+        INNER JOIN products p
+            ON i.product_id = p.id
 
-    WHERE
-        products.product_name LIKE '%$keyword%'
-        AND shops.area LIKE '%$area%'
-        AND inventory.in_stock = 1
-        AND shops.is_approved = 1
+        WHERE p.name LIKE ?
+        AND s.area LIKE ?
+        AND i.in_stock = 1
+        AND i.quantity > 0
+        AND s.is_approved = 1
+
+        ORDER BY i.price ASC
     ";
 
-    $results = mysqli_query($conn, $sql);
+    try {
+
+        $stmt = mysqli_prepare($conn, $sql);
+
+        $keywordParam = "%" . $keyword . "%";
+        $areaParam = "%" . $area . "%";
+
+        mysqli_stmt_bind_param(
+            $stmt,
+            "ss",
+            $keywordParam,
+            $areaParam
+        );
+
+        mysqli_stmt_execute($stmt);
+
+        $result = mysqli_stmt_get_result($stmt);
+
+        while ($row = mysqli_fetch_assoc($result)) {
+            $results[] = $row;
+        }
+
+        mysqli_stmt_close($stmt);
+
+    } catch (Throwable $e) {
+
+        $error = "Unable to retrieve products. Please try again.";
+
+    }
 }
+
+function escape($value) {
+    return htmlspecialchars(
+        (string) $value,
+        ENT_QUOTES,
+        'UTF-8'
+    );
+}
+
 ?>
 
 <!DOCTYPE html>
@@ -46,114 +90,214 @@ $area = isset($_GET['area']) ? mysqli_real_escape_string($conn, $_GET['area']) :
 
 <head>
 
-<meta charset="UTF-8">
+    <meta charset="UTF-8">
 
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
-<title>Search - FindWear</title>
+    <title>Explore Fashion | FindWear</title>
 
-<link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css">
 
 </head>
 
-<body>
+<body class="fw-home">
 
 <?php include("navbar.php"); ?>
 
-<div class="form-container" style="width:900px;">
+<main class="explore-page">
 
-<h2>Search Clothes</h2>
+    <div class="explore-heading">
 
-<form method="GET">
+        <span class="section-label">
+            DISCOVER LOCAL FASHION
+        </span>
 
-<input
-type="text"
-name="keyword"
-placeholder="Product Name (e.g. Black Shirt)"
-required>
+        <h1>Find your next look.</h1>
 
-<input
-type="text"
-name="area"
-placeholder="Area (Optional)">
+        <p>
+            Explore products available at local fashion stores.
+        </p>
 
-<button
-type="submit"
-name="search">
+    </div>
 
-Search
+    <form class="explore-search" method="GET">
 
-</button>
+        <div class="search-field">
 
-</form>
+            <label for="keyword">Product</label>
 
-<br>
+            <input type="text"
+                   id="keyword"
+                   name="keyword"
+                   placeholder="e.g. Black T-Shirt"
+                   value="<?= escape($keyword) ?>"
+                   required>
 
-<?php
+        </div>
 
-if(isset($_GET['search']))
-{
+        <div class="search-field">
 
-    if(mysqli_num_rows($results) > 0)
-    {
+            <label for="area">Location</label>
 
-        while($row = mysqli_fetch_assoc($results))
-        {
+            <input type="text"
+                   id="area"
+                   name="area"
+                   placeholder="Enter your area"
+                   value="<?= escape($area) ?>">
 
-?>
+        </div>
 
-<div class="card">
+        <button type="submit" name="search" value="1">
+            Search Products
+        </button>
 
-<h2><?php echo htmlspecialchars($row['shop_name']); ?></h2>
+    </form>
 
-<p><b>Product:</b> <?php echo htmlspecialchars($row['product_name']); ?></p>
+    <?php if ($error !== ""): ?>
 
-<p><b>Color:</b> <?php echo htmlspecialchars($row['color']); ?></p>
+        <div class="explore-empty">
+            <h3><?= escape($error) ?></h3>
+        </div>
 
-<p><b>Size:</b> <?php echo htmlspecialchars($row['size']); ?></p>
+    <?php elseif ($searched): ?>
 
-<p><b>Price:</b> ₹<?php echo htmlspecialchars($row['price']); ?></p>
+        <div class="results-heading">
 
-<p><b>Available Quantity:</b> <?php echo htmlspecialchars($row['quantity']); ?></p>
+            <h2>Search results</h2>
 
-<p><b>Address:</b>
-<?php
-echo $row['address'] . ", " .
-     $row['area'] . ", " .
-     $row['city'];
-?>
-</p>
+            <p>
+                <?= count($results) ?> matching products found
+            </p>
 
-<p><b>Phone:</b> <?php echo htmlspecialchars($row['phone']); ?></p>
+        </div>
 
-<p>
-<a target="_blank" href="<?php echo htmlspecialchars($row['google_map']); ?>">
-📍 Open Google Maps
-</a>
-</p>
+        <?php if (count($results) > 0): ?>
 
-</div>
+            <div class="product-grid">
 
-<br>
+                <?php foreach ($results as $row): ?>
 
-<?php
+                    <article class="product-card">
 
-        }
+                        <span class="product-stock">
+                            In stock
+                        </span>
 
-    }
-    else
-    {
+                        <h2>
+                            <?= escape($row['product_name']) ?>
+                        </h2>
 
-        echo "<h3>No shops found for this product.</h3>";
+                        <div class="product-price">
 
-    }
+                            ₹<?= number_format(
+                                (float) $row['price'], 2
+                            ) ?>
 
-}
+                        </div>
 
-?>
+                        <p class="product-shop">
+                            <?= escape($row['shop_name']) ?>
+                        </p>
 
-</div>
+                        <hr>
+
+                        <p>
+                            <b>Colours:</b>
+                            <?= escape($row['colors']) ?>
+                        </p>
+
+                        <p>
+                            <b>Sizes:</b>
+                            <?= escape($row['sizes']) ?>
+                        </p>
+
+                        <p>
+                            <b>Available quantity:</b>
+                            <?= escape($row['quantity']) ?>
+                        </p>
+
+                        <p>
+                            <b>Address:</b>
+                            <?= escape($row['address']) ?>,
+                            <?= escape($row['area']) ?>,
+                            <?= escape($row['city']) ?>
+                        </p>
+
+                        <p>
+                            <b>Phone:</b>
+                            <?= escape($row['phone'] ?? '') ?>
+                        </p>
+
+                        <?php
+                        $mapsLink = $row['maps_link'] ?? '';
+
+                        $scheme = parse_url(
+                            $mapsLink,
+                            PHP_URL_SCHEME
+                        );
+                        ?>
+
+                        <?php if (
+                            filter_var(
+                                $mapsLink,
+                                FILTER_VALIDATE_URL
+                            )
+                            && in_array(
+                                strtolower((string) $scheme),
+                                ['http', 'https'],
+                                true
+                            )
+                        ): ?>
+
+                            <a class="product-map-link"
+                               href="<?= escape($mapsLink) ?>"
+                               target="_blank"
+                               rel="noopener noreferrer">
+
+                                View Store Location ↗
+
+                            </a>
+
+                        <?php endif; ?>
+
+                    </article>
+
+                <?php endforeach; ?>
+
+            </div>
+
+        <?php else: ?>
+
+            <div class="explore-empty">
+
+                <h2>No matching products found</h2>
+
+                <p>
+                    Try a different product name
+                    or search without specifying an area.
+                </p>
+
+            </div>
+
+        <?php endif; ?>
+
+    <?php else: ?>
+
+        <div class="explore-empty">
+
+            <h2>Discover something new</h2>
+
+            <p>
+                Enter a product name to start exploring
+                local fashion stores.
+            </p>
+
+        </div>
+
+    <?php endif; ?>
+
+</main>
 
 </body>
-
 </html>

@@ -1,5 +1,6 @@
+
 <?php
-session_start(); 
+session_start();
 include("db.php");
 ?>
 
@@ -8,99 +9,290 @@ include("db.php");
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FindWear</title>
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="Discover clothing available at local fashion stores near you.">
+
+    <title>FindWear | Find Your Style. Shop Local.</title>
 
     <link rel="stylesheet" href="css/style.css">
 </head>
 
-<body>
+<body class="fw-home">
 
-<header>
+<?php include("navbar.php"); ?>
 
- <?php include("navbar.php"); ?>
+<main>
 
-</header>
+    <!-- HERO SECTION -->
 
-<section class="hero">
+    <section class="home-hero">
 
-    <h1>Find Your Fashion, Instantly.</h1>
+        <div class="hero-content">
+
+            <span class="hero-label">
+                DISCOVER FASHION NEAR YOU
+            </span>
+
+            <h1>
+                Find your style.
+                <span>Shop local.</span>
+            </h1>
+
+            <p>
+                Discover clothing from nearby fashion stores,
+                check availability and find exactly what
+                you're looking for before leaving home.
+            </p>
+
+            <form class="home-search"
+                  action="search.php"
+                  method="GET">
+
+                <div class="search-field">
+
+                    <label for="keyword">
+                        What are you looking for?
+                    </label>
+
+                    <input type="text"
+                           id="keyword"
+                           name="keyword"
+                           placeholder="Shirts, dresses, jeans..."
+                           required>
+
+                </div>
+
+                <div class="search-field">
+
+                    <label for="area">
+                        Location
+                    </label>
+
+                    <input type="text"
+                           id="area"
+                           name="area"
+                           placeholder="Enter area or city">
+
+                </div>
+
+                <button type="submit" name="search">
+                    Explore Fashion
+                </button>
+
+            </form>
+
+            <div class="popular-searches">
+
+                <span>Trending searches:</span>
+
+                <a href="search.php?keyword=Shirts&amp;search=1">
+                    Shirts
+                </a>
+
+                <a href="search.php?keyword=Jeans&amp;search=1">
+                    Jeans
+                </a>
+
+                <a href="search.php?keyword=Dresses&amp;search=1">
+                    Dresses
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="hero-visual">
+
+            <div class="visual-content">
+
+                <span>THE LOCAL EDIT</span>
+
+                <h2>
+                    Great style.<br>
+                    Closer to home.
+                </h2>
+
+                <p>
+                    Explore. Discover. Visit.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- CATEGORY SECTION -->
+
+    <section class="home-section">
+
+        <div class="section-heading">
+
+            <span class="section-label">
+                FIND YOUR NEXT LOOK
+            </span>
+
+            <h2>Explore by category</h2>
+
+            <p>
+                Discover fashion that matches your style.
+            </p>
+
+        </div>
+
+        <div class="home-category-grid">
+
+            <?php
+
+            $categories = [
+                ["Shirts", "shirts.jpg"],
+                ["Jeans", "jeans.jpg"],
+                ["Dresses", "dresses.jpg"],
+                ["Shoes", "shoes.jpg"],
+                ["Sarees", "sarees.jpg"],
+                ["Jackets", "jackets.jpg"]
+            ];
+
+            foreach ($categories as $category):
+
+            ?>
+
+                <a class="home-category-card"
+                   href="search.php?keyword=<?php
+                   echo urlencode($category[0]);
+                   ?>&amp;search=1">
+
+                    <img class="category-image"
+                         src="images/<?php echo $category[1]; ?>"
+                         alt="<?php echo $category[0]; ?>"
+                         loading="lazy">
+
+                    <h3>
+                        <?php echo $category[0]; ?>
+                    </h3>
+
+                    <span class="category-link">
+                        Explore &rarr;
+                    </span>
+
+                </a>
+
+            <?php endforeach; ?>
+
+        </div>
+
+    </section>
+
+
+    <!-- HOW IT WORKS -->
+
+    <section class="home-section home-how">
+
+        <div class="section-heading">
+
+            <span class="section-label">
+                SIMPLE AND SMART
+            </span>
+
+            <h2>How FindWear works</h2>
+
+        </div>
+
+        <div class="home-steps">
+
+            <article class="home-step">
+
+                <span class="step-number">01</span>
+
+                <h3>Discover</h3>
+
+                <p>
+                    Search for the clothing
+                    you want to purchase.
+                </p>
+
+            </article>
+
+            <article class="home-step">
+
+                <span class="step-number">02</span>
+
+                <h3>Locate</h3>
+
+                <p>
+                    Find local stores with
+                    matching products in stock.
+                </p>
+
+            </article>
+
+            <article class="home-step">
+
+                <span class="step-number">03</span>
+
+                <h3>Shop</h3>
+
+                <p>
+                    Visit the right store
+                    and save your valuable time.
+                </p>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- SHOP OWNER SECTION -->
+
+    <section class="home-business">
+
+        <div>
+
+            <span>FOR LOCAL FASHION BUSINESSES</span>
+
+            <h2>Bring your store closer to customers.</h2>
+
+            <p>
+                Showcase your products and manage inventory
+                through FindWear.
+            </p>
+
+        </div>
+
+        <a href="register.php">
+            Join FindWear &rarr;
+        </a>
+
+    </section>
+
+</main>
+
+
+<!-- FOOTER -->
+
+<footer class="home-footer">
+
+    <h3>findwear.</h3>
 
     <p>
-        Search clothes from nearby fashion stores and know exactly where they're available before you leave home.
+        Connecting local fashion stores
+        with customers.
     </p>
 
-    <form class="search-box" action="search.php" method="GET">
-
-        <input type="text" name="keyword"placeholder="Search Product" required>
-
-        <input type="text" name="area" placeholder="Enter Area / City">
-
-        <button type="submit" name="search">Search </button>
-
-   </form>
-
-</section>
-<section class="features">
-
-    <h2>How FindWear Works</h2>
-
-    <div class="feature-container">
-
-        <div class="card">
-            <h3>🔍 Search</h3>
-            <p>Search for any clothing item.</p>
-        </div>
-
-        <div class="card">
-            <h3>🏪 Find Shops</h3>
-            <p>See nearby shops where it's available.</p>
-        </div>
-
-        <div class="card">
-            <h3>🛍 Buy</h3>
-            <p>Visit the right shop and save time.</p>
-        </div>
-
-    </div>
-
-</section>
-
-<section class="categories">
-
-    <h2>Popular Categories</h2>
-
-    <div class="category-container">
-
-        <div class="category">👔 Shirts</div>
-
-        <div class="category">👖 Jeans</div>
-
-        <div class="category">👗 Dresses</div>
-
-        <div class="category">👟 Shoes</div>
-
-        <div class="category">🥻 Sarees</div>
-
-        <div class="category">🧥 Jackets</div>
-
-    </div>
-
-</section>
-
-<script src="js/script.js"></script>
-<footer>
-
-    <h3>FindWear</h3>
-
     <p>
-        Helping customers find clothes faster and helping local fashion stores reach more buyers.
-    </p>
-
-    <p>
-        © 2026 FindWear. All Rights Reserved.
+        &copy; <?php echo date("Y"); ?>
+        FindWear. All rights reserved.
     </p>
 
 </footer>
+
+<script src="js/script.js"></script>
+
 </body>
 </html>
