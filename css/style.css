@@ -1645,3 +1645,90 @@ table.styled tr:hover td{
 .catalogue-delete-btn:hover {
     background: #F7D4D4;
 }
+
+/* Inventory stock preview */
+
+.inventory-stock-preview {
+    background: #F0F3EC;
+    border: 1px solid #DCE4D5;
+    padding: 16px;
+    border-radius: 8px;
+    margin: 20px 0;
+    font-size: 14px;
+}
+
+.inventory-stock-preview span {
+    margin-left: 8px;
+    font-weight: 600;
+}
+
+/* Owner inventory dashboard */
+
+.inventory-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin: 25px 0;
+}
+
+.inventory-stat {
+    background: #E5EADF;
+    padding: 25px;
+    border-radius: 14px;
+    color: #596B46;
+}
+
+.inventory-stat p {
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.inventory-stat h2 {
+    font-size: 36px;
+    margin: 0;
+    color: #596B46;
+}
+
+.inventory-out {
+    display: inline-block;
+    background: #FDEAEA;
+    color: #B83A3A;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+    .inventory-summary-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.inventory-edit-btn {
+    display: inline-block;
+    background: #E5EADF;
+    color: #596B46;
+    padding: 9px 18px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.inventory-edit-btn:hover {
+    background: #596B46;
+    color: white;
+}
+
+.inventory-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: nowrap;
+}
+
+.inventory-actions form {
+    margin: 0;
+    padding: 0;
+}
