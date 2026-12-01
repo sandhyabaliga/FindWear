@@ -1,106 +1,291 @@
+
 <?php
 session_start();
+require_once "../db.php";
 
-if (!isset($_SESSION['id']) || $_SESSION['role'] != 'admin') {
+// Allow only administrators
+if (!isset($_SESSION['id']) ||
+    ($_SESSION['role'] ?? '') !== 'admin') {
+
     header("Location: ../login.php");
     exit();
 }
 
-include("../db.php");
+$error = "";
+$success = "";
 
-$categories=mysqli_query($conn,"SELECT * FROM categories");
-
-if(isset($_POST['save']))
-{
-
-$product=$_POST['product'];
-
-$category=$_POST['category'];
-
-$gender=$_POST['gender'];
-
-$stmt = mysqli_prepare($conn, "INSERT INTO products (product_name,category_id,gender) VALUES (?,?,?)");
-mysqli_stmt_bind_param($stmt, "sis", $product, $category, $gender);
-mysqli_stmt_execute($stmt);
-
-echo "<script>alert('Product Added');</script>";
-
+// Generate security token
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] =
+        bin2hex(random_bytes(32));
 }
 
+// Handle product submission
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    $product = trim($_POST['product'] ?? '');
+
+    $category = filter_var(
+        $_POST['category'] ?? '',
+        FILTER_VALIDATE_INT
+    );
+
+    $gender = $_POST['gender'] ?? '';
+    $token = $_POST['csrf_token'] ?? '';
+
+    if (!is_string($token) ||
+        !hash_equals($_SESSION['csrf_token'], $token)) {
+
+        $error = "Invalid request. Please refresh.";
+
+    } elseif ($product === '' || strlen($product) > 150) {
+
+        $error = "Enter a valid product name.";
+
+    } elseif (!$category || $category < 1) {
+
+        $error = "Select a valid category.";
+
+    } elseif (!in_array(
+        $gender,
+        ['men', 'women', 'kids', 'unisex'],
+        true
+    )) {
+
+        $error = "Select a valid gender.";
+
+    } else {
+
+        try {
+
+            // Verify category exists
+
+            $stmt = mysqli_prepare(
+                $conn,
+                "SELECT id FROM categories WHERE id = ?"
+            );
+
+            mysqli_stmt_bind_param($stmt, "i", $category);
+            mysqli_stmt_execute($stmt);
+
+            $categoryExists = mysqli_num_rows(
+                mysqli_stmt_get_result($stmt)
+            ) === 1;
+
+            mysqli_stmt_close($stmt);
+
+            if (!$categoryExists) {
+
+                $error = "Category does not exist.";
+
+            } else {
+
+                // Check for duplicate products
+
+                $stmt = mysqli_prepare(
+                    $conn,
+                    "SELECT id FROM products
+                     WHERE name = ?
+                     AND category_id = ?
+                     AND gender = ?"
+                );
+
+                mysqli_stmt_bind_param(
+                    $stmt,
+                    "sis",
+                    $product,
+                    $category,
+                    $gender
+                );
+
+                mysqli_stmt_execute($stmt);
+
+                $result = mysqli_stmt_get_result($stmt);
+                $exists = mysqli_num_rows($result) > 0;
+
+                mysqli_stmt_close($stmt);
+
+                if ($exists) {
+
+                    $error = "This product already exists.";
+
+                } else {
+
+                    // Add new product
+
+                    $stmt = mysqli_prepare(
+                        $conn,
+                        "INSERT INTO products
+                         (name, category_id, gender)
+                         VALUES (?, ?, ?)"
+                    );
+
+                    mysqli_stmt_bind_param(
+                        $stmt,
+                        "sis",
+                        $product,
+                        $category,
+                        $gender
+                    );
+
+                    if (!mysqli_stmt_execute($stmt)) {
+                        throw new RuntimeException(
+                            "Insertion failed"
+                        );
+                    }
+
+                    mysqli_stmt_close($stmt);
+
+                    $_SESSION['add_product_success'] =
+                        "Product added successfully.";
+
+                    header("Location: add_product.php");
+                    exit();
+
+                }
+            }
+
+        } catch (Throwable $e) {
+
+            $error = "Unable to add product.";
+            error_log($e->getMessage());
+
+        }
+    }
+}
+
+// Display success message once
+$success = $_SESSION['add_product_success'] ?? '';
+unset($_SESSION['add_product_success']);
+
+// Retrieve categories
+$categories = mysqli_query(
+    $conn,
+    "SELECT id, name FROM categories ORDER BY name"
+);
+
 $base = "../";
-include("../navbar.php");
 ?>
 
 <!DOCTYPE html>
-
-<html>
+<html lang="en">
 
 <head>
 
-<title>Add Product</title>
+    <meta charset="UTF-8">
 
-<link rel="stylesheet" href="../css/style.css">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Add Product | FindWear</title>
+
+    <link rel="stylesheet"
+          href="../css/style.css?v=11">
 
 </head>
 
-<body>
+<body class="fw-home">
 
-<div class="form-container">
+<?php include("../navbar.php"); ?>
 
-<h2>Add Product</h2>
+<main class="shop-registration">
 
-<form method="POST">
+    <a href="manage_products.php" class="admin-back">
+        &larr; Back to Products
+    </a>
 
-<input type="text"
-name="product"
-placeholder="Product Name"
-required>
+    <span class="section-label">
+        CATALOGUE MANAGEMENT
+    </span>
 
-<select name="category">
+    <h1>Add a new product</h1>
 
-<?php
+    <p class="shop-intro">
+        Create products that shop owners can
+        add to their inventory.
+    </p>
 
-while($row=mysqli_fetch_assoc($categories))
-{
+    <?php if ($error !== ''): ?>
 
-?>
+        <div class="shop-error">
+            <?= htmlspecialchars($error) ?>
+        </div>
 
-<option value="<?php echo $row['id'];?>">
+    <?php endif; ?>
 
-<?php echo $row['category_name'];?>
+    <?php if ($success !== ''): ?>
 
-</option>
+        <div class="auth-success">
+            <?= htmlspecialchars($success) ?>
+        </div>
 
-<?php
+    <?php endif; ?>
 
-}
+    <form method="POST" class="shop-form">
 
-?>
+        <input type="hidden"
+               name="csrf_token"
+               value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
 
-</select>
+        <div class="search-field">
 
-<select name="gender">
+            <label for="product">Product name</label>
 
-<option>Men</option>
+            <input type="text"
+                   id="product"
+                   name="product"
+                   placeholder="e.g. Olive Green Shirt"
+                   maxlength="150"
+                   required>
 
-<option>Women</option>
+        </div>
 
-<option>Kids</option>
+        <div class="search-field">
 
-<option>Unisex</option>
+            <label for="category">Category</label>
 
-</select>
+            <select name="category" id="category" required>
 
-<button name="save">
+                <option value="">Select category</option>
 
-Add Product
+                <?php while ($row = mysqli_fetch_assoc($categories)): ?>
 
-</button>
+                    <option value="<?= (int) $row['id'] ?>">
 
-</form>
+                        <?= htmlspecialchars($row['name']) ?>
 
-</div>
+                    </option>
+
+                <?php endwhile; ?>
+
+            </select>
+
+        </div>
+
+        <div class="search-field">
+
+            <label for="gender">Gender</label>
+
+            <select name="gender" id="gender" required>
+
+                <option value="men">Men</option>
+                <option value="women">Women</option>
+                <option value="kids">Kids</option>
+                <option value="unisex">Unisex</option>
+
+            </select>
+
+        </div>
+
+        <button type="submit" class="shop-save-btn">
+
+            Add Product
+
+        </button>
+
+    </form>
+
+</main>
 
 </body>
-
 </html>

@@ -1568,3 +1568,80 @@ table.styled tr:hover td{
     margin-top: 10px;
     padding: 14px;
 }
+
+/* Product catalogue */
+
+.catalogue-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.catalogue-toolbar .admin-summary {
+    margin-bottom: 0;
+    min-width: 220px;
+}
+
+.catalogue-add-btn {
+    background: var(--primary);
+    color: white;
+    padding: 14px 22px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.catalogue-add-btn:hover {
+    background: var(--primary-dark);
+}
+
+.catalogue-protected {
+    display: inline-block;
+    background: #E6F2E4;
+    color: #38643A;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+
+    .catalogue-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .catalogue-add-btn {
+        text-align: center;
+    }
+}
+
+.shop-form select {
+    width: 100%;
+    padding: 13px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 14px;
+}
+
+.catalogue-delete-btn {
+    background: #FDEAEA;
+    color: #B83A3A;
+    border: 1px solid #EBCACA;
+    padding: 9px 16px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.catalogue-delete-btn:hover {
+    background: #F7D4D4;
+}
