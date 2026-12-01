@@ -17,8 +17,7 @@ include("db.php");
 
     <title>FindWear | Find Your Style. Shop Local.</title>
 
-    <link rel="stylesheet" href="css/style.css">
-</head>
+<link rel="stylesheet" href="css/style.css?v=17"></head>
 
 <body class="fw-home">
 
@@ -124,6 +123,100 @@ include("db.php");
         </div>
 
     </section>
+
+
+<!-- AI SEARCH SECTION -->
+
+<section class="home-ai-section">
+
+    <div class="home-ai-content">
+
+        <span class="home-ai-label">
+            ✦ POWERED BY GEMINI AI
+        </span>
+
+        <h2>
+            Your style.<br>
+            <span>Your words.</span>
+        </h2>
+
+        <p>
+            Forget complicated filters and exact keywords.
+            Simply describe what you're looking for,
+            and let AI discover matching fashion products
+            from local stores.
+        </p>
+
+        <div class="home-ai-features">
+
+            <span>✓ Budget-based search</span>
+
+            <span>✓ Colour and size</span>
+
+            <span>✓ Local availability</span>
+
+        </div>
+
+        <a href="ai_search.php" class="home-ai-btn">
+            ✦ Explore AI Search &rarr;
+        </a>
+
+    </div>
+
+    <div class="home-ai-visual">
+
+        <div class="home-ai-demo">
+
+            <div class="home-ai-demo-header">
+
+                <span class="home-ai-icon">✦</span>
+
+                <div>
+                    <h3>FindWear AI</h3>
+                    <span>Your intelligent fashion assistant</span>
+                </div>
+
+            </div>
+
+            <div class="home-ai-query">
+
+                Find me black T-shirts under ₹500
+                in Manipal, size M.
+
+            </div>
+
+            <div class="home-ai-response">
+
+                <h4>✦ Search understood</h4>
+
+                <div class="home-ai-tags">
+
+                    <span>T-shirt</span>
+                    <span>Black</span>
+                    <span>Under ₹500</span>
+                    <span>Manipal</span>
+                    <span>Size M</span>
+
+                </div>
+
+            </div>
+
+            <div class="home-ai-demo-footer">
+
+                Discover real products from local stores.
+
+            </div>
+
+        </div>
+
+        <p class="home-ai-preview-label">
+            Example of an AI-powered search
+        </p>
+
+    </div>
+
+</section>
+
 
 
     <!-- CATEGORY SECTION -->

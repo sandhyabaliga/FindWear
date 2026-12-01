@@ -32,12 +32,17 @@ if (!isset($base)) {
             </a>
 
             <a href="<?php echo $base; ?>search.php">
-                Explore
-            </a>
+    Explore
+</a>
 
-            <a href="<?php echo $base; ?>nearby.php">
-                Nearby Stores
-            </a>
+<a href="<?php echo $base; ?>ai_search.php"
+   class="fw-ai-link">
+    ✦ AI Search
+</a>
+
+<a href="<?php echo $base; ?>nearby.php">
+    Nearby Stores
+</a>
 
             <?php if (isset($_SESSION['id'])): ?>
 
