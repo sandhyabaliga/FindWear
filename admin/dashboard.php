@@ -1,51 +1,98 @@
+
 <?php
+
 session_start();
 
-if(!isset($_SESSION['id']))
-{
+if (!isset($_SESSION['id']) ||
+    ($_SESSION['role'] ?? '') !== 'admin') {
+
     header("Location: ../login.php");
     exit();
 }
 
-if($_SESSION['role']!="admin")
-{
-    header("Location: ../login.php");
-    exit();
-}
 $base = "../";
-include("../navbar.php");
+
 ?>
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
 
-<title>Admin Dashboard</title>
+    <meta charset="UTF-8">
 
-<link rel="stylesheet" href="../css/style.css">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard | FindWear</title>
+
+    <link rel="stylesheet"
+          href="../css/style.css?v=9">
 
 </head>
 
-<body>
+<body class="fw-home">
+
+<?php include("../navbar.php"); ?>
 
 <div class="dashboard-hero">
-<h2>Admin Dashboard</h2>
-<p>Welcome, <?php echo htmlspecialchars($_SESSION['name']); ?></p>
+
+    <span class="section-label">
+        ADMINISTRATION
+    </span>
+
+    <h2 style="margin-top:15px;">
+        Admin Dashboard
+    </h2>
+
+    <p>
+        Welcome,
+        <?= htmlspecialchars(
+            $_SESSION['name'],
+            ENT_QUOTES,
+            'UTF-8'
+        ) ?>
+    </p>
+
 </div>
 
 <div class="dashboard-grid">
 
-<a class="dash-card" href="approve_users.php">
-<span class="dash-icon">✅</span>
-<h3>Approve Shop Owners</h3>
-<p>Review and approve pending shop registrations</p>
-</a>
+    <a class="dash-card" href="approve_users.php">
 
-<a class="dash-card" href="manage_products.php">
-<span class="dash-icon">👕</span>
-<h3>Manage Products</h3>
-<p>Add or remove product categories</p>
-</a>
+        <span class="dash-icon">✅</span>
+
+        <h3>Approve Shop Owners</h3>
+
+        <p>
+            Review and approve new owner accounts.
+        </p>
+
+    </a>
+
+    <a class="dash-card" href="approve_shops.php">
+
+        <span class="dash-icon">🏪</span>
+
+        <h3>Approve Shops</h3>
+
+        <p>
+            Review registered stores and their locations.
+        </p>
+
+    </a>
+
+    <a class="dash-card" href="manage_products.php">
+
+        <span class="dash-icon">👕</span>
+
+        <h3>Manage Products</h3>
+
+        <p>
+            Manage the FindWear product catalogue.
+        </p>
+
+    </a>
 
 </div>
 

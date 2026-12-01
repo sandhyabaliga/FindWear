@@ -1388,3 +1388,183 @@ table.styled tr:hover td{
         padding: 25px 5%;
     }
 }
+/* Login success message */
+
+.auth-success {
+    background: #E6F2E4;
+    color: #38643A;
+    border: 1px solid #C9DEC5;
+    padding: 14px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* ====================================
+   FINDWEAR - ADMINISTRATION
+==================================== */
+
+.admin-page {
+    max-width: 1200px;
+    margin: auto;
+    padding: 40px 5%;
+}
+
+.admin-back {
+    display: inline-block;
+    color: var(--primary);
+    text-decoration: none;
+    font-size: 14px;
+    margin-bottom: 30px;
+    font-weight: 600;
+}
+
+.admin-heading {
+    margin-bottom: 30px;
+}
+
+.admin-heading h1 {
+    font-size: clamp(28px, 4vw, 44px);
+    margin: 15px 0;
+    letter-spacing: -1px;
+}
+
+.admin-heading p {
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.admin-summary {
+    background: #E5EADF;
+    border-radius: 14px;
+    padding: 25px;
+    max-width: 300px;
+    margin-bottom: 25px;
+}
+
+.admin-summary span {
+    font-size: 14px;
+    color: var(--primary);
+}
+
+.admin-summary h2 {
+    font-size: 42px;
+    color: var(--primary);
+    margin-top: 10px;
+}
+
+.admin-panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 25px;
+    margin-top: 25px;
+}
+
+.admin-panel h2 {
+    font-size: 22px;
+    margin-bottom: 20px;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.admin-table th {
+    text-align: left;
+    background: #F4F5F1;
+    color: var(--primary);
+    padding: 16px;
+    font-size: 14px;
+}
+
+.admin-table td {
+    padding: 18px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+}
+
+.pending-status {
+    background: #FFF1D6;
+    color: #946200;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.approve-btn {
+    padding: 10px 20px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.approve-btn:hover {
+    background: var(--primary-dark);
+}
+
+.admin-empty {
+    text-align: center;
+    padding: 40px 15px;
+    color: var(--muted);
+}
+
+.admin-empty h3 {
+    color: var(--text);
+    margin-bottom: 12px;
+}
+
+@media (max-width: 768px) {
+
+    .admin-page {
+        padding: 25px 5%;
+    }
+
+    .admin-panel {
+        padding: 15px;
+    }
+
+    .admin-summary {
+        max-width: 100%;
+    }
+
+    .admin-table th,
+    .admin-table td {
+        padding: 12px;
+    }
+}
+
+
+/* Shop approval cards */
+
+.shop-approval-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: 22px;
+}
+
+.review-location {
+    display: block;
+    color: var(--primary);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    margin: 20px 0;
+}
+
+.review-location:hover {
+    text-decoration: underline;
+}
+
+.shop-approve-btn {
+    width: 100%;
+    margin-top: 10px;
+    padding: 14px;
+}
