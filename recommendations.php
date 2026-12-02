@@ -7,6 +7,7 @@ require_once __DIR__ . "/db.php";
 
 require_once __DIR__ .
     "/includes/recommendation_client.php";
+require_once __DIR__ . "/includes/analytics.php";
 
 $base = "";
 
@@ -169,6 +170,13 @@ if (!$inventoryId) {
 
                 $recommendations =
                     $response['results'];
+                // Record recommendation impressions
+trackProductImpressions(
+    $conn,
+    $recommendations,
+    'recommendation',
+    null
+);
 
                 $executionTime = (float)(
                     $response['execution_time']
@@ -211,7 +219,7 @@ if (!$inventoryId) {
 
     <link rel="stylesheet"
           href="css/style.css?v=24">
-
+<?php require __DIR__ . "/includes/analytics_loader.php"; ?>
 </head>
 
 <body class="fw-home">

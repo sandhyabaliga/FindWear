@@ -3,14 +3,21 @@
 
 session_start();
 
+require_once __DIR__ . "/db.php";
+
 require_once __DIR__ .
     "/includes/visual_search_client.php";
+
+require_once __DIR__ .
+    "/includes/analytics.php";
+require_once __DIR__ . "/includes/customer_history.php";
 
 $base = "";
 $error = "";
 $products = [];
 $searched = false;
 $searchTime = 0;
+$searchId = null;
 
 // Generate CSRF token
 if (empty($_SESSION['csrf_token'])) {
@@ -131,12 +138,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $searched = true;
 
-            // Send PHP temporary upload directly to Flask
-            // No permanent customer image is stored
+            // Measure PHP-to-Python response time
+            $startTime = microtime(true);
+
+            // Send temporary upload directly to Flask
             $result = visualSearchWithPython(
                 $tmpPath,
                 10
             );
+
+            $responseTimeMs = (
+                microtime(true) - $startTime
+            ) * 1000;
 
             if (
                 !($result['success'] ?? false) ||
@@ -159,6 +172,45 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $searchTime =
                 (float)($result['search_time'] ?? 0);
 
+
+            // ====================================
+            // VISUAL SEARCH ANALYTICS
+            // ====================================
+
+            $searchId = trackSearch(
+
+                $conn,
+
+                'visual',
+
+                [],
+
+                count($products),
+
+                $responseTimeMs
+            );
+            saveCustomerSearch(
+    'visual',
+    [],
+    count($products)
+);
+
+
+            // ====================================
+            // PRODUCT IMPRESSION TRACKING
+            // ====================================
+
+            trackProductImpressions(
+
+                $conn,
+
+                $products,
+
+                'visual',
+
+                $searchId
+            );
+
         } catch (InvalidArgumentException $e) {
 
             $error = $e->getMessage();
@@ -173,7 +225,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         } finally {
 
-            // Remove the temporary PHP upload
+            // Remove temporary PHP upload
             if (
                 isset($tmpPath) &&
                 is_uploaded_file($tmpPath)
@@ -201,7 +253,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <link rel="stylesheet"
           href="css/style.css?v=25">
-
+<?php require __DIR__ . "/includes/analytics_loader.php"; ?>
 </head>
 
 <body class="fw-home">
@@ -352,6 +404,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     </p>
 
+    <p class="visual-privacy">
+
+        Search result statistics and processing times
+        may be recorded for business analytics.
+        Uploaded query photographs are not stored
+        in the analytics database.
+
+    </p>
+
     <?php if ($error !== ""): ?>
 
         <div class="shop-error">
@@ -419,7 +480,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         );
 
                         $hasImage =
-                            preg_match(
+                            is_string($imagePath)
+                            && preg_match(
                                 '~^uploads/products/[a-f0-9]{32}\.jpg$~D',
                                 $imagePath
                             )
@@ -493,10 +555,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                             <div class="product-price">
 
-                                ₹<?= number_format(
-                                    (float)$item['price'],
-                                    2
-                                ) ?>
+                                <?php if ($item['price'] !== null): ?>
+
+                                    ₹<?= number_format(
+                                        (float)$item['price'],
+                                        2
+                                    ) ?>
+
+                                <?php else: ?>
+
+                                    Contact store for price
+
+                                <?php endif; ?>
 
                             </div>
 

@@ -1,28 +1,49 @@
 uploads/
 .vscode/
 *.log
-# Uploaded product photographs
-/uploads/products/*
-!/uploads/products/.gitkeep
 
 # Python virtual environments
 .venv/
 venv/
 
-# Python cache files
+# Python cache
 __pycache__/
 *.pyc
+*.pyo
 
-# Environment variables and secrets
+# Private configuration
 .env
+.env.*
+!.env.example
+gemini_config.php
+config.local.php
 
-# Machine learning model cache
+# Machine learning cache and embeddings
 /model_cache/
-
-# Generated image embeddings
 /embeddings/
+*.npz
+*.npy
+*.pth
+*.pt
+*.pkl
+*.joblib
 
-# Temporary visual search uploads
+# Uploaded photographs
 /uploads/queries/
+/uploads/products/*
+!/uploads/products/.gitkeep
+!/uploads/products/.htaccess
+
+# Local evaluation data
 /ml/evaluation_images/
 /ml/evaluation_reports/
+
+# Database backups and logs
+*.bak
+*.log
+/backups/
+
+# Editor and operating system files
+.vscode/
+.DS_Store
+Thumbs.db

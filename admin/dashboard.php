@@ -27,7 +27,7 @@ $base = "../";
     <title>Admin Dashboard | FindWear</title>
 
     <link rel="stylesheet"
-          href="../css/style.css?v=9">
+          href="../css/style.css?v=27">
 
 </head>
 
@@ -90,6 +90,21 @@ $base = "../";
 
         <p>
             Manage the FindWear product catalogue.
+        </p>
+
+    </a>
+
+    <!-- BUSINESS ANALYTICS -->
+
+    <a class="dash-card" href="analytics.php">
+
+        <span class="dash-icon">📊</span>
+
+        <h3>Business Analytics</h3>
+
+        <p>
+            Monitor search trends, product discovery,
+            customer engagement and platform performance.
         </p>
 
     </a>

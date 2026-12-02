@@ -6,15 +6,18 @@ session_start();
 require_once __DIR__ . "/db.php";
 require_once __DIR__ . "/ai/search_intent.php";
 require_once __DIR__ . "/ai/product_search.php";
+require_once __DIR__ . "/includes/analytics.php";
 
 $query = "";
 $filters = [];
 $products = [];
 $error = "";
 $searched = false;
+$searchId = null;
 
 // Generate CSRF token
 if (empty($_SESSION['csrf_token'])) {
+
     $_SESSION['csrf_token'] =
         bin2hex(random_bytes(32));
 }
@@ -50,6 +53,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $searched = true;
 
+        // Start measuring AI search time
+        $startTime = microtime(true);
+
         try {
 
             // Extract search requirements using Gemini
@@ -58,6 +64,49 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Retrieve matching database products
             $products = searchProducts($conn, $filters);
 
+
+            // ====================================
+            // AI SEARCH ANALYTICS
+            // ====================================
+
+            $responseTimeMs = (
+                microtime(true) - $startTime
+            ) * 1000;
+
+            $searchId = trackSearch(
+
+                $conn,
+
+                'ai',
+
+                $filters,
+
+                count($products),
+
+                $responseTimeMs
+            );
+            saveCustomerSearch(
+    'ai',
+    $filters,
+    count($products)
+);
+
+
+            // ====================================
+            // PRODUCT IMPRESSION TRACKING
+            // ====================================
+
+            trackProductImpressions(
+
+                $conn,
+
+                $products,
+
+                'ai',
+
+                $searchId
+            );
+
         } catch (Throwable $e) {
 
             error_log($e->getMessage());
@@ -65,7 +114,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error =
                 "AI search could not process your request. "
                 . "Try a different fashion query or use normal search.";
-
         }
     }
 }
@@ -77,7 +125,6 @@ function escape($value) {
         ENT_QUOTES,
         'UTF-8'
     );
-
 }
 
 $filterLabels = [
@@ -107,7 +154,10 @@ $base = "";
 
     <link rel="stylesheet"
           href="css/style.css?v=25">
-
+<?php 
+require __DIR__ . "/includes/analytics_loader.php";
+require_once __DIR__ . "/includes/customer_history.php";
+?>
 </head>
 
 <body class="fw-home">
@@ -212,6 +262,13 @@ $base = "";
 
             Search queries are processed by Google Gemini.
             Avoid entering personal information.
+
+        </p>
+
+        <p class="ai-disclaimer">
+
+            Extracted fashion search filters and result
+            statistics may be recorded for business analytics.
 
         </p>
 
@@ -365,9 +422,17 @@ $base = "";
 
                             <div class="ai-product-price">
 
-                                ₹<?= number_format(
-                                    (float)$item['price'], 2
-                                ) ?>
+                                <?php if ($item['price'] !== null): ?>
+
+                                    ₹<?= number_format(
+                                        (float)$item['price'], 2
+                                    ) ?>
+
+                                <?php else: ?>
+
+                                    Contact store for price
+
+                                <?php endif; ?>
 
                             </div>
 
@@ -431,8 +496,8 @@ $base = "";
                             <?php endif; ?>
 
                             <?php if (
-                                is_numeric($item['latitude']) &&
-                                is_numeric($item['longitude']) &&
+                                is_numeric($item['latitude'] ?? null) &&
+                                is_numeric($item['longitude'] ?? null) &&
                                 abs((float)$item['latitude']) <= 90 &&
                                 abs((float)$item['longitude']) <= 180
                             ): ?>
@@ -494,7 +559,6 @@ function updateCount() {
 
     characterCount.textContent =
         queryInput.value.length + "/500";
-
 }
 
 queryInput.addEventListener(
@@ -517,10 +581,8 @@ document.querySelectorAll(".ai-example")
                 updateCount();
 
                 queryInput.focus();
-
             }
         );
-
     });
 
 searchForm.addEventListener(
@@ -535,7 +597,6 @@ searchForm.addEventListener(
         document.getElementById(
             "ai-loading"
         ).hidden = false;
-
     }
 );
 
