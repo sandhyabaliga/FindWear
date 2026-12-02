@@ -15,6 +15,8 @@ from similarity_search import VisualSearch
 
 from sync_embeddings import sync_embeddings
 
+from recommender import recommend_products
+
 
 # Application configuration
 app = Flask(__name__)
@@ -321,6 +323,126 @@ def search_image():
                 app.logger.warning(
                     "Temporary image cleanup failed."
                 )
+
+
+# Content-based recommendation endpoint
+@app.route(
+    "/recommendations/<int:inventory_id>",
+    methods=["GET"]
+)
+def recommendations(inventory_id):
+
+    start_time = time.perf_counter()
+
+    # Validate inventory ID
+    if inventory_id < 1:
+
+        return jsonify({
+
+            "success": False,
+
+            "error": "Invalid inventory ID."
+
+        }), 400
+
+    # Validate number of recommendations
+    try:
+
+        top_k = int(
+            request.args.get("top_k", 5)
+        )
+
+    except (ValueError, TypeError):
+
+        return jsonify({
+
+            "success": False,
+
+            "error": "Invalid result limit."
+
+        }), 400
+
+    if not 1 <= top_k <= 20:
+
+        return jsonify({
+
+            "success": False,
+
+            "error": "Result limit must be between 1 and 20."
+
+        }), 400
+
+    try:
+
+        # Prevent simultaneous embedding updates
+        with search_lock:
+
+            engine = initialize_engine()
+
+            # Synchronize latest product photographs
+            sync_embeddings(
+                encoder=engine.encoder
+            )
+
+            # Generate recommendations
+            products = recommend_products(
+                inventory_id,
+                top_k=top_k
+            )
+
+        # Convert database values to JSON
+        results = [
+
+            make_json_safe(product)
+
+            for product in products
+
+        ]
+
+        elapsed = (
+            time.perf_counter() - start_time
+        )
+
+        return jsonify({
+
+            "success": True,
+
+            "source_inventory_id": inventory_id,
+
+            "count": len(results),
+
+            "execution_time": round(elapsed, 4),
+
+            "algorithm": "Content-based weighted similarity",
+
+            "results": results
+
+        })
+
+    except ValueError:
+
+        return jsonify({
+
+            "success": False,
+
+            "error": "Selected product is unavailable."
+
+        }), 404
+
+    except Exception:
+
+        app.logger.exception(
+            "Recommendation processing failed."
+        )
+
+        return jsonify({
+
+            "success": False,
+
+            "error": "Recommendations could not be generated."
+
+        }), 500
+
 
 
 if __name__ == "__main__":

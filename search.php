@@ -14,6 +14,7 @@ if ($searched && $keyword !== "") {
 
     $sql = "
         SELECT
+            i.id AS inventory_id,
             s.id AS shop_id,
             s.name AS shop_name,
             s.address,
@@ -100,7 +101,7 @@ function escape($value) {
 
     <title>Explore Fashion | FindWear</title>
 
-    <link rel="stylesheet" href="css/style.css?v=20">
+    <link rel="stylesheet" href="css/style.css?v=25">
 
 </head>
 
@@ -299,6 +300,17 @@ function escape($value) {
                             </a>
 
                         <?php endif; ?>
+
+
+                        <!-- FIND SIMILAR PRODUCTS BUTTON -->
+
+                        <a
+                            href="recommendations.php?id=<?= (int)$row['inventory_id'] ?>"
+                            class="find-similar-btn">
+
+                            ✦ Find Similar Products →
+
+                        </a>
 
                     </article>
 

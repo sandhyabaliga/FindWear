@@ -2614,3 +2614,446 @@ table.styled tr:hover td{
         grid-template-columns: 1fr;
     }
 }
+
+
+
+/* =================================
+   VISUAL SEARCH HOMEPAGE FEATURE
+================================= */
+
+.fw-visual-link {
+    color: #596B46 !important;
+    font-weight: 600;
+}
+
+.fw-visual-feature {
+    max-width: 1200px;
+    margin: 70px auto;
+    padding: 45px;
+    background: #E9EDE4;
+    border-radius: 25px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 45px;
+    box-sizing: border-box;
+}
+
+.fw-visual-feature-content h2 {
+    font-size: clamp(28px, 4vw, 45px);
+    line-height: 1.2;
+    letter-spacing: -1px;
+    color: #30372A;
+    margin: 18px 0;
+}
+
+.fw-visual-feature-content p {
+    color: #687062;
+    font-size: 16px;
+    line-height: 1.8;
+}
+
+.fw-visual-feature-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 22px 0;
+}
+
+.fw-visual-feature-tags span {
+    background: #FFFFFF;
+    color: #596B46;
+    border-radius: 20px;
+    padding: 7px 12px;
+    font-size: 12px;
+}
+
+.fw-visual-feature-btn {
+    display: inline-block;
+    background: #596B46;
+    color: #FFFFFF !important;
+    text-decoration: none;
+    padding: 14px 23px;
+    border-radius: 10px;
+    font-weight: 600;
+    transition: 0.2s ease;
+}
+
+.fw-visual-feature-btn:hover {
+    background: #475739;
+    transform: translateY(-2px);
+}
+
+.fw-visual-feature-demo {
+    background: #FFFFFF;
+    padding: 30px 20px;
+    border: 1px solid #DCE2D5;
+    border-radius: 20px;
+    text-align: center;
+    min-width: 0;
+}
+
+.fw-visual-demo-icon {
+    font-size: 40px;
+    margin-bottom: 10px;
+}
+
+.fw-visual-feature-demo h3 {
+    color: #30372A;
+    font-size: 18px;
+}
+
+.fw-visual-demo-line {
+    height: 22px;
+    width: 1px;
+    background: #A6B59A;
+    margin: 8px auto;
+}
+
+.fw-visual-demo-ai {
+    display: inline-block;
+    background: #E9EDE4;
+    color: #596B46;
+    border-radius: 8px;
+    padding: 10px 15px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.fw-visual-demo-products {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.fw-visual-demo-products div {
+    overflow: hidden;
+    border-radius: 10px;
+    background: #F8F7F4;
+}
+
+.fw-visual-demo-products img {
+    width: 100%;
+    height: 110px;
+    object-fit: cover;
+    display: block;
+}
+
+.fw-visual-feature-demo p {
+    color: #687062;
+    font-size: 13px;
+    margin-top: 18px;
+}
+
+@media (max-width: 900px) {
+
+    .fw-visual-feature {
+        grid-template-columns: 1fr;
+        padding: 30px;
+        margin: 40px 20px;
+        gap: 30px;
+    }
+
+}
+
+@media (max-width: 500px) {
+
+    .fw-visual-feature {
+        padding: 22px;
+        margin: 30px 15px;
+    }
+
+    .fw-visual-demo-products img {
+        height: 85px;
+    }
+
+}
+
+/* =================================
+   FINDWEAR RECOMMENDATION SYSTEM
+================================= */
+
+.recommendation-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 25px 70px;
+}
+
+.recommendation-back {
+    display: inline-block;
+    color: #596B46;
+    font-weight: 600;
+    text-decoration: none;
+    margin-bottom: 25px;
+    font-size: 14px;
+}
+
+.recommendation-source {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: 40px;
+    background: #FFFFFF;
+    border: 1px solid #E2E5DD;
+    padding: 30px;
+    border-radius: 24px;
+}
+
+.recommendation-source-image {
+    background: #F5F7F1;
+    border-radius: 18px;
+    min-height: 320px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.recommendation-source-image img {
+    width: 100%;
+    height: 350px;
+    object-fit: contain;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.recommendation-source-info {
+    padding: 12px 0;
+    min-width: 0;
+}
+
+.recommendation-source-info h1 {
+    font-size: clamp(28px, 4vw, 42px);
+    line-height: 1.2;
+    color: #30372A;
+    margin: 15px 0;
+}
+
+.recommendation-source-price {
+    color: #596B46;
+    font-size: 32px;
+    font-weight: 700;
+    margin: 20px 0;
+}
+
+.recommendation-source-info h3 {
+    color: #30372A;
+    margin-bottom: 8px;
+}
+
+.recommendation-source-info p {
+    color: #687062;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.recommendation-source-details {
+    margin: 20px 0;
+}
+
+.recommendation-source-details p {
+    margin: 8px 0;
+}
+
+.recommendation-heading {
+    text-align: center;
+    margin: 60px auto 35px;
+    max-width: 700px;
+}
+
+.recommendation-heading h2 {
+    color: #30372A;
+    font-size: clamp(30px, 4vw, 42px);
+    letter-spacing: -1px;
+    margin: 15px 0;
+}
+
+.recommendation-heading p {
+    color: #687062;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+.recommendation-heading small {
+    display: inline-block;
+    color: #596B46;
+    font-size: 13px;
+    margin-top: 15px;
+}
+
+.recommendation-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(270px, 1fr));
+    gap: 24px;
+}
+
+.recommendation-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.recommendation-rank {
+    color: #596B46;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.recommendation-score {
+    padding: 12px;
+    border-radius: 10px;
+    background: #F0F3EC;
+    margin: 12px 0;
+}
+
+.recommendation-score-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    color: #596B46;
+    font-size: 12px;
+    margin-bottom: 10px;
+}
+
+.recommendation-score-track {
+    width: 100%;
+    height: 7px;
+    background: #DCE3D5;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.recommendation-score-fill {
+    height: 100%;
+    background: #596B46;
+    border-radius: 20px;
+}
+
+.recommendation-reasons {
+    background: #F5F7F1;
+    border-radius: 10px;
+    padding: 12px;
+    margin: 15px 0;
+}
+
+.recommendation-reasons strong {
+    color: #475739;
+    font-size: 12px;
+}
+
+.recommendation-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 10px;
+}
+
+.recommendation-tags span {
+    background: #E3EBDD;
+    color: #596B46;
+    padding: 6px 9px;
+    border-radius: 6px;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.recommendation-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 15px;
+}
+
+.recommendation-more-btn {
+    display: block;
+    text-align: center;
+    color: #596B46;
+    border: 1px solid #596B46;
+    background: transparent;
+    border-radius: 8px;
+    padding: 11px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: 0.2s ease;
+}
+
+.recommendation-more-btn:hover {
+    background: #E9EDE4;
+}
+
+.recommendation-disclaimer {
+    color: #777;
+    font-size: 12px;
+    line-height: 1.7;
+    text-align: center;
+    max-width: 750px;
+    margin: 30px auto 0;
+}
+
+@media (max-width: 768px) {
+
+    .recommendation-page {
+        padding: 25px 16px 40px;
+    }
+
+    .recommendation-source {
+        grid-template-columns: 1fr;
+        padding: 18px;
+        gap: 20px;
+    }
+
+    .recommendation-source-image {
+        min-height: 250px;
+    }
+
+    .recommendation-source-image img {
+        height: 280px;
+    }
+
+    .recommendation-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .recommendation-heading {
+        margin-top: 40px;
+    }
+}
+
+/* =================================
+   FIND SIMILAR PRODUCTS BUTTON
+================================= */
+
+.find-similar-btn {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    text-align: center;
+    padding: 12px 15px;
+    margin-top: 12px;
+    background: #E9EDE4;
+    color: #596B46 !important;
+    border: 1px solid #C7D2BE;
+    border-radius: 9px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+    transition: 0.2s ease;
+}
+
+.find-similar-btn:hover {
+    background: #596B46;
+    color: #FFFFFF !important;
+    border-color: #596B46;
+    transform: translateY(-2px);
+}
+
+.find-similar-btn:focus-visible {
+    outline: 2px solid #596B46;
+    outline-offset: 3px;
+}
+

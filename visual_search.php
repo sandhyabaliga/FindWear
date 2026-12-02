@@ -200,7 +200,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <title>Visual Search | FindWear</title>
 
     <link rel="stylesheet"
-          href="css/style.css?v=22">
+          href="css/style.css?v=25">
 
 </head>
 
@@ -590,6 +590,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 </a>
 
                             <?php endif; ?>
+
+
+                            <!-- FIND SIMILAR PRODUCTS BUTTON -->
+
+                            <a
+                                href="recommendations.php?id=<?= (int)$item['inventory_id'] ?>"
+                                class="find-similar-btn">
+
+                                ✦ Find Similar Products →
+
+                            </a>
 
                         </article>
 

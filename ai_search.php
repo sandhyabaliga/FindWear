@@ -106,7 +106,7 @@ $base = "";
     <title>AI Search | FindWear</title>
 
     <link rel="stylesheet"
-          href="css/style.css?v=20">
+          href="css/style.css?v=25">
 
 </head>
 
@@ -450,6 +450,17 @@ $base = "";
                                 </a>
 
                             <?php endif; ?>
+
+
+                            <!-- FIND SIMILAR PRODUCTS BUTTON -->
+
+                            <a
+                                href="recommendations.php?id=<?= (int)$item['inventory_id'] ?>"
+                                class="find-similar-btn">
+
+                                ✦ Find Similar Products →
+
+                            </a>
 
                         </article>
 
