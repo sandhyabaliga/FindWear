@@ -62,7 +62,8 @@ if ($shop) {
                 i.price,
                 i.sizes,
                 i.colors,
-                i.in_stock
+                i.in_stock,
+                i.image_path
              FROM inventory i
              JOIN products p
                  ON i.product_id = p.id
@@ -130,7 +131,7 @@ $base = "../";
     <title>My Inventory | FindWear</title>
 
     <link rel="stylesheet"
-          href="../css/style.css?v=14">
+          href="../css/style.css?v=19">
 
 </head>
 
@@ -266,6 +267,7 @@ $base = "../";
 
                             <tr>
 
+                                <th>Image</th>
                                 <th>Product</th>
                                 <th>Category</th>
                                 <th>Quantity</th>
@@ -284,6 +286,43 @@ $base = "../";
                         <?php foreach ($inventory as $item): ?>
 
                             <tr>
+
+<td>
+
+    <?php if (
+        !empty($item['image_path']) &&
+        preg_match(
+            '~^uploads/products/[a-f0-9]{32}\.jpg$~D',
+            $item['image_path']
+        ) &&
+        is_file(
+            dirname(__DIR__) . "/" . $item['image_path']
+        )
+    ): ?>
+
+        <img
+            src="../<?= htmlspecialchars(
+                $item['image_path'],
+                ENT_QUOTES,
+                'UTF-8'
+            ) ?>"
+            alt="Product photograph"
+            class="inventory-product-image"
+            loading="lazy">
+
+    <?php else: ?>
+
+        <div class="inventory-image-placeholder">
+
+            <span>📷</span>
+            <small>No image</small>
+
+        </div>
+
+    <?php endif; ?>
+
+</td>
+
 
                                 <td>
 

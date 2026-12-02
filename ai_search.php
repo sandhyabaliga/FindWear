@@ -1,5 +1,6 @@
 
 <?php
+
 session_start();
 
 require_once __DIR__ . "/db.php";
@@ -105,7 +106,7 @@ $base = "";
     <title>AI Search | FindWear</title>
 
     <link rel="stylesheet"
-          href="css/style.css?v=16">
+          href="css/style.css?v=20">
 
 </head>
 
@@ -313,6 +314,42 @@ $base = "";
                     <?php foreach ($products as $item): ?>
 
                         <article class="product-card ai-product-card">
+
+                            <!-- PRODUCT PHOTOGRAPH -->
+
+                            <div class="search-product-image">
+
+                                <?php if (
+                                    !empty($item['image_path']) &&
+                                    preg_match(
+                                        '~^uploads/products/[a-f0-9]{32}\.jpg$~D',
+                                        $item['image_path']
+                                    ) &&
+                                    is_file(
+                                        __DIR__ . "/" . $item['image_path']
+                                    )
+                                ): ?>
+
+                                    <img
+                                        src="<?= escape($item['image_path']) ?>"
+                                        alt="<?= escape($item['product_name']) ?>"
+                                        loading="lazy">
+
+                                <?php else: ?>
+
+                                    <div class="search-image-placeholder">
+
+                                        <span>👕</span>
+
+                                        <p>Image not available</p>
+
+                                    </div>
+
+                                <?php endif; ?>
+
+                            </div>
+
+                            <!-- PRODUCT INFORMATION -->
 
                             <span class="catalogue-protected">
 

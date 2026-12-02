@@ -1,3 +1,26 @@
 uploads/
 .vscode/
 *.log
+# Uploaded product photographs
+/uploads/products/*
+!/uploads/products/.gitkeep
+
+# Python virtual environments
+.venv/
+venv/
+
+# Python cache files
+__pycache__/
+*.pyc
+
+# Environment variables and secrets
+.env
+
+# Machine learning model cache
+/model_cache/
+
+# Generated image embeddings
+/embeddings/
+
+# Temporary visual search uploads
+/uploads/queries/

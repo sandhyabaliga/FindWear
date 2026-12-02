@@ -1,7 +1,9 @@
 
 <?php
 session_start();
-require_once "../db.php";
+
+require_once __DIR__ . "/../db.php";
+require_once __DIR__ . "/../includes/image_upload.php";
 
 // Allow only shop owners
 if (!isset($_SESSION['id']) ||
@@ -31,7 +33,6 @@ if (empty($_SESSION['csrf_token'])) {
 
     $_SESSION['csrf_token'] =
         bin2hex(random_bytes(32));
-
 }
 
 // Retrieve inventory belonging to this owner
@@ -70,7 +71,6 @@ if (!$item) {
 
     http_response_code(404);
     exit("Inventory item not found or access denied.");
-
 }
 
 // Handle inventory update
@@ -86,8 +86,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         FILTER_VALIDATE_FLOAT
     );
 
-    $sizes = trim($_POST['sizes'] ?? '');
-    $colors = trim($_POST['colors'] ?? '');
+    $sizes = is_string($_POST['sizes'] ?? null)
+        ? trim($_POST['sizes'])
+        : '';
+
+    $colors = is_string($_POST['colors'] ?? null)
+        ? trim($_POST['colors'])
+        : '';
+
     $token = $_POST['csrf_token'] ?? '';
 
     if (!is_string($token) ||
@@ -95,70 +101,173 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $error = "Invalid request. Please refresh.";
 
-    } elseif ($quantity === false || $quantity < 0) {
+    } elseif (
+        $quantity === false ||
+        $quantity < 0 ||
+        $quantity > 2147483647
+    ) {
 
         $error = "Enter a valid quantity.";
 
-    } elseif ($price === false ||
-              !is_finite($price) ||
-              $price < 0) {
+    } elseif (
+        $price === false ||
+        !is_finite($price) ||
+        $price < 0 ||
+        $price > 999999.99
+    ) {
 
         $error = "Enter a valid price.";
+
+    } elseif (
+        strlen($sizes) > 100 ||
+        strlen($colors) > 200
+    ) {
+
+        $error = "Sizes or colours exceed the allowed length.";
 
     } else {
 
         // Automatically determine stock availability
         $in_stock = $quantity > 0 ? 1 : 0;
 
+        $oldImage = $item['image_path'];
+        $newImage = null;
+
         try {
 
-            // Update only inventory belonging to this owner
-            $stmt = mysqli_prepare(
-                $conn,
-                "UPDATE inventory i
-                 JOIN shops s
-                     ON i.shop_id = s.id
-                 SET
-                     i.quantity = ?,
-                     i.price = ?,
-                     i.sizes = ?,
-                     i.colors = ?,
-                     i.in_stock = ?
-                 WHERE i.id = ?
-                 AND s.owner_id = ?"
+            // Upload new image if selected
+            $newImage = uploadProductImage(
+                $_FILES['product_image'] ?? []
             );
-
-            mysqli_stmt_bind_param(
-                $stmt,
-                "idssiii",
-                $quantity,
-                $price,
-                $sizes,
-                $colors,
-                $in_stock,
-                $id,
-                $owner_id
-            );
-
-            if (!mysqli_stmt_execute($stmt)) {
-
-                throw new RuntimeException("Update failed");
-
-            }
-
-            mysqli_stmt_close($stmt);
-
-            header("Location: edit_inventory.php?id=" . $id . "&updated=1");
-            exit();
 
         } catch (Throwable $e) {
 
-            $error = "Unable to update inventory.";
-            error_log($e->getMessage());
+            $error = $e instanceof RuntimeException
+                ? $e->getMessage()
+                : "Unable to upload image.";
 
+            error_log($e->getMessage());
+        }
+
+        // Proceed only if image upload succeeded
+        if ($error === "") {
+
+            // Keep old image if no new image is selected
+            $imagePath = $newImage ?? $oldImage;
+
+            try {
+
+                // Update inventory belonging to this owner
+                $stmt = mysqli_prepare(
+                    $conn,
+                    "UPDATE inventory i
+                     JOIN shops s
+                         ON i.shop_id = s.id
+                     SET
+                         i.quantity = ?,
+                         i.price = ?,
+                         i.sizes = ?,
+                         i.colors = ?,
+                         i.in_stock = ?,
+                         i.image_path = ?
+                     WHERE i.id = ?
+                     AND s.owner_id = ?"
+                );
+
+                mysqli_stmt_bind_param(
+                    $stmt,
+                    "idssisii",
+                    $quantity,
+                    $price,
+                    $sizes,
+                    $colors,
+                    $in_stock,
+                    $imagePath,
+                    $id,
+                    $owner_id
+                );
+
+                if (!mysqli_stmt_execute($stmt)) {
+
+                    throw new RuntimeException(
+                        "Inventory update failed."
+                    );
+                }
+
+                // New image should always change the record
+                if ($newImage !== null &&
+                    mysqli_stmt_affected_rows($stmt) !== 1) {
+
+                    throw new RuntimeException(
+                        "Inventory item could not be updated."
+                    );
+                }
+
+                mysqli_stmt_close($stmt);
+
+            } catch (Throwable $e) {
+
+                // Remove newly uploaded file if update fails
+                if (
+                    $newImage !== null &&
+                    preg_match(
+                        '~^uploads/products/[a-f0-9]{32}\.jpg$~D',
+                        $newImage
+                    )
+                ) {
+
+                    $newPath =
+                        dirname(__DIR__) . "/" . $newImage;
+
+                    if (is_file($newPath)) {
+                        @unlink($newPath);
+                    }
+                }
+
+                $error = "Unable to update inventory.";
+
+                error_log($e->getMessage());
+            }
+
+            // Continue only if database update succeeded
+            if ($error === "") {
+
+                // Remove old photograph after replacement
+                if (
+                    $newImage !== null &&
+                    !empty($oldImage) &&
+                    $oldImage !== $newImage &&
+                    preg_match(
+                        '~^uploads/products/[a-f0-9]{32}\.jpg$~D',
+                        $oldImage
+                    )
+                ) {
+
+                    $oldPath =
+                        dirname(__DIR__) . "/" . $oldImage;
+
+                    if (is_file($oldPath)) {
+                        @unlink($oldPath);
+                    }
+                }
+
+                $_SESSION['edit_inventory_success'] =
+                    "Inventory updated successfully.";
+
+                header(
+                    "Location: edit_inventory.php?id=" . $id
+                );
+
+                exit();
+            }
         }
     }
 }
+
+// Display success message once
+$success = $_SESSION['edit_inventory_success'] ?? '';
+
+unset($_SESSION['edit_inventory_success']);
 
 function escape($value) {
 
@@ -167,7 +276,6 @@ function escape($value) {
         ENT_QUOTES,
         'UTF-8'
     );
-
 }
 
 $base = "../";
@@ -186,7 +294,7 @@ $base = "../";
     <title>Edit Inventory | FindWear</title>
 
     <link rel="stylesheet"
-          href="../css/style.css?v=15">
+          href="../css/style.css?v=18">
 
 </head>
 
@@ -217,7 +325,7 @@ $base = "../";
     <p class="shop-intro">
 
         Update your product price, availability,
-        sizes and colours.
+        sizes, colours and photograph.
 
     </p>
 
@@ -237,17 +345,18 @@ $base = "../";
 
     <?php endif; ?>
 
-    <?php if (($_GET['updated'] ?? '') === '1'): ?>
+    <?php if ($success !== ''): ?>
 
         <div class="auth-success">
 
-            Inventory updated successfully.
+            <?= escape($success) ?>
 
         </div>
 
     <?php endif; ?>
 
     <form method="POST"
+          enctype="multipart/form-data"
           action="edit_inventory.php?id=<?= (int)$id ?>"
           class="shop-form"
           style="margin-top:20px;">
@@ -278,6 +387,7 @@ $base = "../";
                        name="quantity"
                        id="quantity"
                        min="0"
+                       max="2147483647"
                        value="<?= (int)$item['quantity'] ?>"
                        required>
 
@@ -293,6 +403,7 @@ $base = "../";
                        name="price"
                        id="price"
                        min="0"
+                       max="999999.99"
                        step="0.01"
                        value="<?= escape($item['price']) ?>"
                        required>
@@ -308,6 +419,7 @@ $base = "../";
                 <input type="text"
                        name="sizes"
                        id="sizes"
+                       maxlength="100"
                        value="<?= escape($item['sizes']) ?>">
 
             </div>
@@ -321,11 +433,69 @@ $base = "../";
                 <input type="text"
                        name="colors"
                        id="colors"
+                       maxlength="200"
                        value="<?= escape($item['colors']) ?>">
 
             </div>
 
         </div>
+
+        <!-- PRODUCT IMAGE UPLOAD -->
+
+        <div class="search-field">
+
+            <label for="product-image">
+                Product photograph
+            </label>
+
+            <div class="product-upload-box">
+
+                <?php if (
+                    !empty($item['image_path']) &&
+                    preg_match(
+                        '~^uploads/products/[a-f0-9]{32}\.jpg$~D',
+                        $item['image_path']
+                    ) &&
+                    is_file(
+                        dirname(__DIR__) . "/" . $item['image_path']
+                    )
+                ): ?>
+
+                    <img id="image-preview"
+                         src="../<?= escape($item['image_path']) ?>"
+                         alt="Current product photograph">
+
+                <?php else: ?>
+
+                    <img id="image-preview"
+                         alt="Product image preview"
+                         hidden>
+
+                <?php endif; ?>
+
+                <span class="upload-icon">📷</span>
+
+                <h3>Upload or replace product image</h3>
+
+                <p>
+                    Leave this field empty to keep
+                    your existing photograph.
+                </p>
+
+                <input type="file"
+                       name="product_image"
+                       id="product-image"
+                       accept="image/jpeg,image/png,image/webp">
+
+                <small>
+                    JPEG, PNG or WebP. Maximum 5 MB.
+                </small>
+
+            </div>
+
+        </div>
+
+        <!-- AUTOMATIC STOCK STATUS -->
 
         <div class="inventory-stock-preview">
 
@@ -359,6 +529,8 @@ $base = "../";
 
 <script>
 
+// Automatic stock status
+
 const quantityInput =
     document.getElementById("quantity");
 
@@ -369,7 +541,11 @@ function updateStockStatus() {
 
     const quantity = Number(quantityInput.value);
 
-    if (quantityInput.value === "" || quantity < 0) {
+    if (
+        quantityInput.value === "" ||
+        !Number.isInteger(quantity) ||
+        quantity < 0
+    ) {
 
         stockStatus.textContent = "Enter valid quantity";
         stockStatus.style.color = "#666";
@@ -393,6 +569,91 @@ quantityInput.addEventListener(
 );
 
 updateStockStatus();
+
+
+// Product image preview
+
+const imageInput =
+    document.getElementById("product-image");
+
+const imagePreview =
+    document.getElementById("image-preview");
+
+const originalImage =
+    imagePreview.getAttribute("src");
+
+let previewUrl = null;
+
+function restoreOriginalImage() {
+
+    if (originalImage) {
+
+        imagePreview.src = originalImage;
+        imagePreview.hidden = false;
+
+    } else {
+
+        imagePreview.removeAttribute("src");
+        imagePreview.hidden = true;
+
+    }
+}
+
+imageInput.addEventListener("change", function () {
+
+    if (previewUrl) {
+
+        URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+
+    }
+
+    const file = this.files[0];
+
+    if (!file) {
+
+        restoreOriginalImage();
+        return;
+
+    }
+
+    const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+
+        alert("Please select a JPEG, PNG or WebP image.");
+
+        this.value = "";
+
+        restoreOriginalImage();
+
+        return;
+
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+
+        alert("Image must be smaller than 5 MB.");
+
+        this.value = "";
+
+        restoreOriginalImage();
+
+        return;
+
+    }
+
+    previewUrl = URL.createObjectURL(file);
+
+    imagePreview.src = previewUrl;
+
+    imagePreview.hidden = false;
+
+});
 
 </script>
 

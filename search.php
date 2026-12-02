@@ -2,7 +2,7 @@
 <?php
 
 session_start();
-require_once "db.php";
+require_once __DIR__ . "/db.php";
 
 $results = [];
 $keyword = trim($_GET['keyword'] ?? '');
@@ -22,6 +22,7 @@ if ($searched && $keyword !== "") {
             s.phone,
             s.maps_link,
             p.name AS product_name,
+            i.image_path,
             i.price,
             i.quantity,
             i.colors,
@@ -72,6 +73,8 @@ if ($searched && $keyword !== "") {
 
         $error = "Unable to retrieve products. Please try again.";
 
+        error_log($e->getMessage());
+
     }
 }
 
@@ -97,7 +100,7 @@ function escape($value) {
 
     <title>Explore Fashion | FindWear</title>
 
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css?v=20">
 
 </head>
 
@@ -179,6 +182,42 @@ function escape($value) {
                 <?php foreach ($results as $row): ?>
 
                     <article class="product-card">
+
+                        <!-- PRODUCT PHOTOGRAPH -->
+
+                        <div class="search-product-image">
+
+                            <?php if (
+                                !empty($row['image_path']) &&
+                                preg_match(
+                                    '~^uploads/products/[a-f0-9]{32}\.jpg$~D',
+                                    $row['image_path']
+                                ) &&
+                                is_file(
+                                    __DIR__ . "/" . $row['image_path']
+                                )
+                            ): ?>
+
+                                <img
+                                    src="<?= escape($row['image_path']) ?>"
+                                    alt="<?= escape($row['product_name']) ?>"
+                                    loading="lazy">
+
+                            <?php else: ?>
+
+                                <div class="search-image-placeholder">
+
+                                    <span>👕</span>
+
+                                    <p>Image not available</p>
+
+                                </div>
+
+                            <?php endif; ?>
+
+                        </div>
+
+                        <!-- PRODUCT INFORMATION -->
 
                         <span class="product-stock">
                             In stock

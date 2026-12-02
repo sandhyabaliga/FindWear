@@ -11,6 +11,7 @@ function searchProducts($conn, array $filters): array
             p.name AS product_name,
             p.gender,
             c.name AS category_name,
+            i.image_path,
             i.price,
             i.quantity,
             i.sizes,

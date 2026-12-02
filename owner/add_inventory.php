@@ -2,6 +2,7 @@
 <?php
 session_start();
 require_once "../db.php";
+require_once "../includes/image_upload.php";
 
 // Allow only shop owners
 if (!isset($_SESSION['id']) ||
@@ -150,46 +151,75 @@ if ($canAdd) {
                     } else {
 
                         // Insert inventory record
-                        $stmt = mysqli_prepare(
-                            $conn,
-                            "INSERT INTO inventory
-                             (
-                                shop_id,
-                                product_id,
-                                quantity,
-                                price,
-                                sizes,
-                                colors,
-                                in_stock
-                             )
-                             VALUES (?, ?, ?, ?, ?, ?, ?)"
-                        );
+                       
+// Upload and save product photograph
+$imagePath = uploadProductImage(
+    $_FILES['product_image'] ?? []
+);
 
-                        mysqli_stmt_bind_param(
-                            $stmt,
-                            "iiidssi",
-                            $shop_id,
-                            $product,
-                            $quantity,
-                            $price,
-                            $sizes,
-                            $colors,
-                            $in_stock
-                        );
+try {
 
-                        if (!mysqli_stmt_execute($stmt)) {
-                            throw new RuntimeException(
-                                "Inventory insertion failed"
-                            );
-                        }
+    // Insert inventory record with image path
+    $stmt = mysqli_prepare(
+        $conn,
+        "INSERT INTO inventory
+        (
+            shop_id,
+            product_id,
+            quantity,
+            price,
+            sizes,
+            colors,
+            in_stock,
+            image_path
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+    );
 
-                        mysqli_stmt_close($stmt);
+    mysqli_stmt_bind_param(
+        $stmt,
+        "iiidssis",
+        $shop_id,
+        $product,
+        $quantity,
+        $price,
+        $sizes,
+        $colors,
+        $in_stock,
+        $imagePath
+    );
 
-                        $_SESSION['inventory_success'] =
-                            "Inventory item added successfully.";
+    if (!mysqli_stmt_execute($stmt)) {
 
-                        header("Location: add_inventory.php");
-                        exit();
+        throw new RuntimeException(
+            "Inventory insertion failed."
+        );
+
+    }
+
+    mysqli_stmt_close($stmt);
+
+} catch (Throwable $e) {
+
+    // Remove uploaded image if database insertion fails
+    if ($imagePath !== null) {
+
+        $fullPath = dirname(__DIR__) . "/" . $imagePath;
+
+        if (is_file($fullPath)) {
+            unlink($fullPath);
+        }
+
+    }
+
+    throw $e;
+}
+
+$_SESSION['inventory_success'] =
+    "Inventory item added successfully.";
+
+header("Location: add_inventory.php");
+exit();
 
                     }
                 }
@@ -354,8 +384,9 @@ $base = "../";
         <?php else: ?>
 
             <form method="POST"
-                  class="shop-form"
-                  style="margin-top:20px;">
+                enctype="multipart/form-data"
+                class="shop-form"
+                style="margin-top:20px;">
 
                 <input type="hidden"
                        name="csrf_token"
@@ -452,6 +483,43 @@ $base = "../";
 
                 </div>
 
+
+<div class="search-field">
+
+    <label for="product-image">
+        Product photograph
+    </label>
+
+    <div class="product-upload-box">
+
+        <img id="image-preview"
+             alt="Product image preview"
+             hidden>
+
+        <span class="upload-icon">📷</span>
+
+        <h3>Upload a product image</h3>
+
+        <p>
+            Add a clear photograph of your product
+            to enable visual fashion search.
+        </p>
+
+        <input type="file"
+               name="product_image"
+               id="product-image"
+               accept="image/jpeg,image/png,image/webp">
+
+        <small>
+            JPEG, PNG or WebP. Maximum 5 MB.
+        </small>
+
+    </div>
+
+</div>
+
+
+
                 <div class="inventory-stock-preview">
 
                     <strong>Stock status:</strong>
@@ -529,7 +597,59 @@ if (quantityInput && stockStatus) {
     );
 
 }
+const imageInput =
+    document.getElementById("product-image");
 
+const imagePreview =
+    document.getElementById("image-preview");
+
+let previewUrl = null;
+
+if (imageInput && imagePreview) {
+
+    imageInput.addEventListener("change", function () {
+
+        if (previewUrl) {
+            URL.revokeObjectURL(previewUrl);
+            previewUrl = null;
+        }
+
+        const file = this.files[0];
+
+        if (!file) {
+            imagePreview.hidden = true;
+            imagePreview.removeAttribute("src");
+            return;
+        }
+
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            alert("Please select a JPEG, PNG or WebP image.");
+            this.value = "";
+            imagePreview.hidden = true;
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            alert("Image must be smaller than 5 MB.");
+            this.value = "";
+            imagePreview.hidden = true;
+            return;
+        }
+
+        previewUrl = URL.createObjectURL(file);
+
+        imagePreview.src = previewUrl;
+        imagePreview.hidden = false;
+
+    });
+
+}
 </script>
 
 </body>
