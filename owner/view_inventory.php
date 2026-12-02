@@ -1,107 +1,446 @@
+
 <?php
 session_start();
-include("../db.php");
+require_once "../db.php";
 
-$owner_id = $_SESSION['id'];
+// Allow only shop owners
+if (!isset($_SESSION['id']) ||
+    ($_SESSION['role'] ?? '') !== 'shop_owner') {
 
-$sql = "
-SELECT
-inventory.id,
-products.product_name,
-inventory.quantity,
-inventory.price,
-inventory.size,
-inventory.color,
-inventory.in_stock
+    header("Location: ../login.php");
+    exit();
+}
 
-FROM inventory
+$owner_id = (int) $_SESSION['id'];
 
-JOIN shops
-ON inventory.shop_id = shops.id
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
 
-JOIN products
-ON inventory.product_id = products.id
+$message = $_SESSION['inventory_message'] ?? '';
+$error = $_SESSION['inventory_error'] ?? '';
 
-WHERE shops.owner_id = '$owner_id'
-";
+unset($_SESSION['inventory_message']);
+unset($_SESSION['inventory_error']);
 
-$result = mysqli_query($conn, $sql);
+// Retrieve owner's shop
+$stmt = mysqli_prepare(
+    $conn,
+    "SELECT id, name, is_approved
+     FROM shops
+     WHERE owner_id = ?
+     LIMIT 1"
+);
+
+mysqli_stmt_bind_param($stmt, "i", $owner_id);
+mysqli_stmt_execute($stmt);
+
+$shop = mysqli_fetch_assoc(
+    mysqli_stmt_get_result($stmt)
+);
+
+mysqli_stmt_close($stmt);
+
+$inventory = [];
+$totalQuantity = 0;
+$outOfStock = 0;
+
+if ($shop) {
+
+    $shop_id = (int)$shop['id'];
+
+    try {
+
+        // Retrieve inventory with product details
+        $stmt = mysqli_prepare(
+            $conn,
+            "SELECT
+                i.id,
+                p.name AS product_name,
+                c.name AS category_name,
+                i.quantity,
+                i.price,
+                i.sizes,
+                i.colors,
+                i.in_stock,
+                i.image_path
+             FROM inventory i
+             JOIN products p
+                 ON i.product_id = p.id
+             JOIN categories c
+                 ON p.category_id = c.id
+             WHERE i.shop_id = ?
+             ORDER BY p.name ASC"
+        );
+
+        mysqli_stmt_bind_param(
+            $stmt,
+            "i",
+            $shop_id
+        );
+
+        mysqli_stmt_execute($stmt);
+
+        $result = mysqli_stmt_get_result($stmt);
+
+        while ($row = mysqli_fetch_assoc($result)) {
+
+            $inventory[] = $row;
+
+            $totalQuantity += (int)$row['quantity'];
+
+            if ((int)$row['quantity'] === 0 ||
+                (int)$row['in_stock'] === 0) {
+
+                $outOfStock++;
+
+            }
+        }
+
+        mysqli_stmt_close($stmt);
+
+    } catch (Throwable $e) {
+
+        $error = "Unable to retrieve inventory.";
+        error_log($e->getMessage());
+
+    }
+}
+
+function escape($value) {
+    return htmlspecialchars(
+        (string)$value,
+        ENT_QUOTES,
+        'UTF-8'
+    );
+}
 
 $base = "../";
-include("../navbar.php");
 ?>
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
 
-<title>View Inventory</title>
+    <meta charset="UTF-8">
 
-<link rel="stylesheet" href="../css/style.css">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>My Inventory | FindWear</title>
+
+    <link rel="stylesheet"
+          href="../css/style.css?v=19">
 
 </head>
 
-<body>
+<body class="fw-home">
 
-<div class="form-container" style="width:900px;">
+<?php include("../navbar.php"); ?>
 
-<h2>My Inventory</h2>
+<main class="admin-page">
 
-<div class="table-wrap">
-<table class="styled">
-<tr>
-<th>Product</th>
-<th>Quantity</th>
-<th>Price</th>
-<th>Size</th>
-<th>Color</th>
-<th>Stock</th>
-<th>Edit</th>
-<th>Delete</th>
+    <a href="dashboard.php" class="admin-back">
+        &larr; Back to Dashboard
+    </a>
+
+    <div class="admin-heading">
+
+        <span class="section-label">
+            INVENTORY MANAGEMENT
+        </span>
+
+        <h1>My inventory</h1>
+
+        <p>
+            Monitor and manage your store's products.
+        </p>
+
+    </div>
+
+    <?php if (!$shop): ?>
+
+        <div class="shop-error">
+
+            Please register your store first.
+
+        </div>
+
+        <a href="add_shop.php"
+           class="catalogue-add-btn">
+
+            Register Store
+
+        </a>
+
+    <?php else: ?>
+
+        <h3><?= escape($shop['name']) ?></h3>
+
+        <?php if ((int)$shop['is_approved'] === 1): ?>
+
+            <span class="catalogue-protected">
+                Approved Store
+            </span>
+
+        <?php else: ?>
+
+            <span class="pending-status">
+                Pending Approval
+            </span>
+
+        <?php endif; ?>
+
+        <?php if ($message !== ''): ?>
+
+    <div class="auth-success">
+        <?= escape($message) ?>
+    </div>
+
+<?php endif; ?>
+
+        <?php if ($error !== ''): ?>
+
+            <div class="shop-error">
+                <?= escape($error) ?>
+            </div>
+
+        <?php else: ?>
+
+            <div class="inventory-summary-grid">
+
+                <div class="inventory-stat">
+
+                    <p>Total products</p>
+
+                    <h2><?= count($inventory) ?></h2>
+
+                </div>
+
+                <div class="inventory-stat">
+
+                    <p>Total stock quantity</p>
+
+                    <h2><?= $totalQuantity ?></h2>
+
+                </div>
+
+                <div class="inventory-stat">
+
+                    <p>Out of stock</p>
+
+                    <h2><?= $outOfStock ?></h2>
+
+                </div>
+
+            </div>
+
+        <?php endif; ?>
+
+        <section class="admin-panel">
+
+            <div class="catalogue-toolbar">
+
+                <h2>Inventory listings</h2>
+
+                <?php if ((int)$shop['is_approved'] === 1): ?>
+
+                    <a href="add_inventory.php"
+                       class="catalogue-add-btn">
+
+                        + Add Inventory
+
+                    </a>
+
+                <?php endif; ?>
+
+            </div>
+
+            <?php if (!empty($inventory)): ?>
+
+                <div class="table-wrap">
+
+                    <table class="admin-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Image</th>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th>Quantity</th>
+                                <th>Price</th>
+                                <th>Sizes</th>
+                                <th>Colours</th>
+                                <th>Stock status</th>
+                                <th>Action</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                        <?php foreach ($inventory as $item): ?>
+
+                            <tr>
+
+<td>
+
+    <?php if (
+        !empty($item['image_path']) &&
+        preg_match(
+            '~^uploads/products/[a-f0-9]{32}\.jpg$~D',
+            $item['image_path']
+        ) &&
+        is_file(
+            dirname(__DIR__) . "/" . $item['image_path']
+        )
+    ): ?>
+
+        <img
+            src="../<?= htmlspecialchars(
+                $item['image_path'],
+                ENT_QUOTES,
+                'UTF-8'
+            ) ?>"
+            alt="Product photograph"
+            class="inventory-product-image"
+            loading="lazy">
+
+    <?php else: ?>
+
+        <div class="inventory-image-placeholder">
+
+            <span>📷</span>
+            <small>No image</small>
+
+        </div>
+
+    <?php endif; ?>
+
+</td>
+
+
+                                <td>
+
+                                    <strong>
+                                        <?= escape($item['product_name']) ?>
+                                    </strong>
+
+                                </td>
+
+                                <td>
+                                    <?= escape($item['category_name']) ?>
+                                </td>
+
+                                <td>
+                                    <?= (int)$item['quantity'] ?>
+                                </td>
+
+                                <td>
+
+                                    ₹<?= number_format(
+                                        (float)$item['price'],
+                                        2
+                                    ) ?>
+
+                                </td>
+
+                                <td>
+                                    <?= escape($item['sizes']) ?>
+                                </td>
+
+                                <td>
+                                    <?= escape($item['colors']) ?>
+                                </td>
+
+                                <td>
+
+                                    <?php if (
+                                        (int)$item['quantity'] > 0 &&
+                                        (int)$item['in_stock'] === 1
+                                    ): ?>
+
+                                        <span class="catalogue-protected">
+
+                                            In Stock
+
+                                        </span>
+
+                                    <?php else: ?>
+
+                                        <span class="inventory-out">
+
+                                            Out of Stock
+
+                                        </span>
+
+                                    <?php endif; ?>
+
+                                </td>
+
+<td>
+    <div class="inventory-actions">
+
+        <a href="edit_inventory.php?id=<?= (int)$item['id'] ?>"
+           class="inventory-edit-btn">
+            Edit
+        </a>
+
+        <form method="POST"
+              action="delete_inventory.php"
+              onsubmit="return confirm('Remove this product from your inventory?');">
+
+            <input type="hidden"
+                   name="inventory_id"
+                   value="<?= (int)$item['id'] ?>">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="<?= escape($_SESSION['csrf_token']) ?>">
+
+            <button type="submit"
+                    class="catalogue-delete-btn">
+                Delete
+            </button>
+
+        </form>
+
+    </div>
+</td>
+
 </tr>
 
-<?php while($row = mysqli_fetch_assoc($result)) { ?>
+<?php endforeach; ?>
+                        </tbody>
 
-<tr>
+                    </table>
 
-<td><?php echo htmlspecialchars($row['product_name']); ?></td>
+                </div>
 
-<td><?php echo htmlspecialchars($row['quantity']); ?></td>
+            <?php elseif ($error === ''): ?>
 
-<td>₹<?php echo htmlspecialchars($row['price']); ?></td>
+                <div class="admin-empty">
 
-<td><?php echo htmlspecialchars($row['size']); ?></td>
+                    <h3>Your inventory is empty</h3>
 
-<td><?php echo htmlspecialchars($row['color']); ?></td>
+                    <p>
+                        Add products to start building
+                        your store inventory.
+                    </p>
 
-<td>
-<?php
-echo ($row['in_stock'] == 1) ? "<span class='badge-instock'>In Stock</span>" : "<span class='badge-outstock'>Out of Stock</span>";
-?>
-</td>
+                </div>
 
-<td>
-<a class="action-link action-edit" href="edit_inventory.php?id=<?php echo $row['id']; ?>">
-Edit
-</a>
-</td>
+            <?php endif; ?>
 
-<td>
-<a class="action-link action-delete" href="delete_inventory.php?id=<?php echo $row['id']; ?>">
-Delete
-</a>
-</td>
+        </section>
 
-</tr>
+    <?php endif; ?>
 
-<?php } ?>
-
-</table>
-</div>
-
-</div>
+</main>
 
 </body>
-
 </html>

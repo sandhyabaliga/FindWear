@@ -1,0 +1,7 @@
+# Disable directory browsing
+Options -Indexes
+
+# Block access to executable and script files
+<FilesMatch "(?i)\.(php[0-9]*|phtml|phar|cgi|pl|py|sh|asp|aspx|jsp|shtml|html|htm|js|svg)(\.|$)">
+    Require all denied
+</FilesMatch>

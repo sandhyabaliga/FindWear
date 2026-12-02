@@ -1,62 +1,123 @@
+
 <?php
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
 
 session_start();
 
-if(!isset($_SESSION['id']))
-{
+if (
+    !isset($_SESSION['id']) ||
+    ($_SESSION['role'] ?? '') !== 'shop_owner'
+) {
     header("Location: ../login.php");
     exit();
 }
 
-if($_SESSION['role']!="shop_owner")
-{
-    header("Location: ../login.php");
-    exit();
-}
 $base = "../";
-include("../navbar.php");
+
 ?>
 
-
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
 
-<title>Owner Dashboard</title>
+    <meta charset="UTF-8">
 
-<link rel="stylesheet" href="../css/style.css">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Owner Dashboard | FindWear</title>
+
+    <link rel="stylesheet"
+          href="../css/style.css?v=27">
 
 </head>
 
-<body>
+<body class="fw-home">
+
+<?php include("../navbar.php"); ?>
 
 <div class="dashboard-hero">
-<h2>Owner Dashboard</h2>
-<p>Welcome, <?php echo htmlspecialchars($_SESSION['name']); ?></p>
+
+    <span class="section-label">
+        SHOP MANAGEMENT
+    </span>
+
+    <h2 style="margin-top:15px;">
+        Owner Dashboard
+    </h2>
+
+    <p>
+        Welcome,
+        <?= htmlspecialchars(
+            $_SESSION['name'] ?? 'Shop Owner',
+            ENT_QUOTES,
+            'UTF-8'
+        ) ?>
+    </p>
+
 </div>
 
 <div class="dashboard-grid">
 
-<a class="dash-card" href="add_shop.php">
-<span class="dash-icon">🏬</span>
-<h3>My Shop</h3>
-<p>Add or update your shop details</p>
-</a>
+    <!-- MY SHOP -->
 
-<a class="dash-card" href="add_inventory.php">
-<span class="dash-icon">➕</span>
-<h3>Add Inventory</h3>
-<p>List a new product in your shop</p>
-</a>
+    <a class="dash-card" href="add_shop.php">
 
-<a class="dash-card" href="view_inventory.php">
-<span class="dash-icon">📦</span>
-<h3>View Inventory</h3>
-<p>See and manage everything you've listed</p>
-</a>
+        <span class="dash-icon">🏬</span>
+
+        <h3>My Shop</h3>
+
+        <p>
+            Add or update your shop details.
+        </p>
+
+    </a>
+
+
+    <!-- ADD INVENTORY -->
+
+    <a class="dash-card" href="add_inventory.php">
+
+        <span class="dash-icon">➕</span>
+
+        <h3>Add Inventory</h3>
+
+        <p>
+            List a new product in your shop.
+        </p>
+
+    </a>
+
+
+    <!-- VIEW INVENTORY -->
+
+    <a class="dash-card" href="view_inventory.php">
+
+        <span class="dash-icon">📦</span>
+
+        <h3>View Inventory</h3>
+
+        <p>
+            See and manage everything you've listed.
+        </p>
+
+    </a>
+
+
+    <!-- SHOP ANALYTICS -->
+
+    <a class="dash-card" href="analytics.php">
+
+        <span class="dash-icon">📊</span>
+
+        <h3>Shop Analytics</h3>
+
+        <p>
+            Track product popularity, search impressions,
+            customer interactions and store engagement.
+        </p>
+
+    </a>
 
 </div>
 

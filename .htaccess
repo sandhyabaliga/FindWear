@@ -1,0 +1,35 @@
+
+# ========================================
+# FINDWEAR SECURITY CONFIGURATION
+# Apache 2.4
+# ========================================
+
+# Disable directory browsing
+Options -Indexes
+
+# Protect sensitive files
+<FilesMatch "(?i)^(\..*|db\.php|composer\.(json|lock)|requirements\.txt)$">
+    Require all denied
+</FilesMatch>
+
+# Protect configuration, database backups
+# and machine learning files
+<FilesMatch "(?i)\.(sql|env|ini|log|bak|zip|npz|npy|pkl|joblib|pt|pth|py|pyc|pem|key)$">
+    Require all denied
+</FilesMatch>
+
+# Block direct web access to internal directories
+RewriteEngine On
+
+RewriteRule ^(\.git|\.venv|venv|includes|database|embeddings|model_cache|ml|ai)(/|$) - [F,L,NC]
+
+# Basic browser security headers
+<IfModule mod_headers.c>
+
+    Header always set X-Content-Type-Options "nosniff"
+
+    Header always set X-Frame-Options "SAMEORIGIN"
+
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+</IfModule>
