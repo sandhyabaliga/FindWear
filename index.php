@@ -17,7 +17,7 @@ include("db.php");
 
     <title>FindWear | Find Your Style. Shop Local.</title>
 
-<link rel="stylesheet" href="css/style.css?v=17"></head>
+<link rel="stylesheet" href="css/style.css?v=23"></head>
 
 <body class="fw-home">
 
@@ -363,6 +363,101 @@ include("db.php");
         </a>
 
     </section>
+
+<!-- VISUAL FASHION SEARCH SECTION -->
+
+<section class="fw-visual-feature">
+
+    <div class="fw-visual-feature-content">
+
+        <span class="section-label">
+
+            COMPUTER VISION · POWERED BY CLIP
+
+        </span>
+
+        <h2>
+
+            A picture is all you need.
+
+        </h2>
+
+        <p>
+
+            Spotted an outfit you love but don't know
+            where to find it? Upload a photograph and
+            discover visually similar clothing available
+            at nearby fashion stores.
+
+        </p>
+
+        <div class="fw-visual-feature-tags">
+
+            <span>Image recognition</span>
+
+            <span>Visual similarity</span>
+
+            <span>Local availability</span>
+
+        </div>
+
+        <a href="visual_search.php"
+           class="fw-visual-feature-btn">
+
+            📷 Try Visual Search →
+
+        </a>
+
+    </div>
+
+    <div class="fw-visual-feature-demo">
+
+        <div class="fw-visual-demo-icon">
+
+            📷
+
+        </div>
+
+        <h3>Upload your inspiration</h3>
+
+        <div class="fw-visual-demo-line"></div>
+
+        <span class="fw-visual-demo-ai">
+
+            ✦ CLIP analyses your image
+
+        </span>
+
+        <div class="fw-visual-demo-line"></div>
+
+        <div class="fw-visual-demo-products">
+
+            <div>
+                <img src="images/shirts.jpg"
+                     alt="Shirts"
+                     loading="lazy">
+            </div>
+
+            <div>
+                <img src="images/jeans.jpg"
+                     alt="Jeans"
+                     loading="lazy">
+            </div>
+
+            <div>
+                <img src="images/jackets.jpg"
+                     alt="Jackets"
+                     loading="lazy">
+            </div>
+
+        </div>
+
+        <p>Discover similar styles nearby</p>
+
+    </div>
+
+</section>
+
 
 </main>
 

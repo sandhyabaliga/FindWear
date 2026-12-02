@@ -39,6 +39,12 @@ if (!isset($base)) {
    class="fw-ai-link">
     ✦ AI Search
 </a>
+<a href="<?= $base ?>visual_search.php"
+   class="fw-visual-link">
+
+    Visual Search
+
+</a>
 
 <a href="<?php echo $base; ?>nearby.php">
     Nearby Stores

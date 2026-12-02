@@ -24,3 +24,5 @@ __pycache__/
 
 # Temporary visual search uploads
 /uploads/queries/
+/ml/evaluation_images/
+/ml/evaluation_reports/

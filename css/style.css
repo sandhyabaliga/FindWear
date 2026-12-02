@@ -2351,3 +2351,266 @@ table.styled tr:hover td{
     }
 
 }
+
+/* =================================
+   FINDWEAR VISUAL SEARCH
+================================= */
+
+.visual-search-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 65px 25px;
+}
+
+.visual-hero {
+    text-align: center;
+    max-width: 760px;
+    margin: 0 auto 35px;
+}
+
+.visual-hero h1 {
+    font-size: clamp(36px, 6vw, 65px);
+    line-height: 1.1;
+    margin: 8px 0;
+    letter-spacing: -2px;
+}
+
+.visual-accent {
+    color: #596B46;
+}
+
+.visual-hero p {
+    color: #6B7066;
+    line-height: 1.8;
+    font-size: 16px;
+    margin-top: 20px;
+}
+
+.visual-upload-form {
+    max-width: 720px;
+    margin: 0 auto;
+    background: #FFFFFF;
+    border: 1px solid #E2E5DD;
+    padding: 24px;
+    border-radius: 24px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.04);
+}
+
+.visual-drop-zone {
+    background: #F5F7F1;
+    border: 2px dashed #BAC7AF;
+    border-radius: 18px;
+    padding: 35px 20px;
+    text-align: center;
+    transition: 0.2s ease;
+}
+
+.visual-drop-zone.drag-active {
+    background: #E4EDDB;
+    border-color: #596B46;
+    transform: scale(1.01);
+}
+
+.visual-upload-icon {
+    font-size: 45px;
+    margin-bottom: 15px;
+}
+
+.visual-drop-zone h2 {
+    color: #30372A;
+    font-size: 23px;
+    margin-bottom: 10px;
+}
+
+.visual-drop-zone p {
+    color: #747A6E;
+    line-height: 1.6;
+}
+
+.visual-drop-zone small {
+    display: block;
+    color: #777;
+    font-size: 12px;
+    margin-top: 18px;
+}
+
+#query-image {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+#query-image:focus-visible + .visual-browse-btn {
+    outline: 2px solid #596B46;
+    outline-offset: 4px;
+}
+
+.visual-browse-btn {
+    display: inline-block;
+    padding: 12px 22px;
+    margin-top: 18px;
+    color: #596B46;
+    background: #FFFFFF;
+    border: 1px solid #596B46;
+    border-radius: 9px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.visual-browse-btn:hover {
+    background: #E8EDE2;
+}
+
+#query-preview {
+    width: 100%;
+    max-width: 300px;
+    max-height: 300px;
+    object-fit: contain;
+    background: #FFFFFF;
+    border-radius: 15px;
+    margin: 0 auto 15px;
+}
+
+#query-preview:not([hidden]) {
+    display: block;
+}
+
+.visual-filename {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.visual-remove-btn {
+    border: none;
+    background: transparent;
+    color: #B83A3A;
+    font-size: 13px;
+    margin: 12px auto 0;
+    cursor: pointer;
+}
+
+.visual-remove-btn:not([hidden]) {
+    display: block;
+}
+
+.visual-submit-btn {
+    width: 100%;
+    padding: 17px 20px;
+    margin-top: 20px;
+    border: none;
+    border-radius: 12px;
+    background: #596B46;
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.visual-submit-btn:hover {
+    background: #475739;
+}
+
+.visual-submit-btn:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+
+.visual-loading {
+    text-align: center;
+    padding: 20px 0 0;
+    color: #596B46;
+    font-size: 14px;
+}
+
+.visual-loading:not([hidden]) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.visual-technology {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 25px auto 15px;
+}
+
+.visual-technology span {
+    background: #E9EDE4;
+    color: #596B46;
+    border-radius: 20px;
+    font-size: 12px;
+    padding: 8px 15px;
+}
+
+.visual-privacy {
+    max-width: 650px;
+    margin: 0 auto;
+    color: #777;
+    font-size: 12px;
+    text-align: center;
+    line-height: 1.7;
+}
+
+.visual-results {
+    margin-top: 55px;
+}
+
+.visual-results-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+}
+
+.visual-result-card {
+    min-width: 0;
+    position: relative;
+}
+
+.visual-rank {
+    display: inline-block;
+    color: #596B46;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.visual-score {
+    background: #E9EDE4;
+    color: #475739;
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 15px;
+    font-size: 13px;
+}
+
+.visual-search-page [hidden] {
+    display: none !important;
+}
+
+@media (max-width: 600px) {
+
+    .visual-search-page {
+        padding: 35px 16px;
+    }
+
+    .visual-hero h1 {
+        letter-spacing: -1px;
+    }
+
+    .visual-upload-form {
+        padding: 14px;
+    }
+
+    .visual-drop-zone {
+        padding: 25px 14px;
+    }
+
+    .visual-results-grid {
+        grid-template-columns: 1fr;
+    }
+}
